@@ -2,6 +2,7 @@ import os
 import random
 from datetime import datetime
 from backend.database import get_db_connection
+from backend import usage_engine as engine
 
 class IoTSimulator:
     """
@@ -24,15 +25,19 @@ class IoTSimulator:
         
         if not cyl:
             return None
-            
+
+        # Net gas is computed by the calendar-aware usage engine (no physical sensor)
+        conn = get_db_connection()
+        snap = engine.snapshot(conn)
+        conn.close()
         tare_weight = cyl["tare_weight"]
-        net_lpg = cyl["current_gas_weight"]
+        net_lpg = snap["remaining_kg"] if snap else cyl["current_gas_weight"]
         # Add slight realistic load-cell sensor jitter (+- 0.02 kg)
         jitter = round(random.uniform(-0.015, 0.015), 3)
         gross_weight = round(tare_weight + net_lpg + jitter, 2)
         
         return {
-            "sensor_id": "HX711-ESP32-NODE-1",
+            "sensor_id": "SOFTWARE-USAGE-ENGINE",
             "gross_weight": gross_weight,
             "tare_weight": tare_weight,
             "net_lpg_weight": round(net_lpg, 2),
@@ -54,11 +59,13 @@ class IoTSimulator:
         
         conn = get_db_connection()
         cursor = conn.cursor()
-        
+
+        # Bring the stored level up to date before subtracting this session
+        snap = engine.materialize(conn)
         cursor.execute("SELECT * FROM cylinder_status ORDER BY id DESC LIMIT 1")
         cyl = cursor.fetchone()
         
-        if not cyl:
+        if not cyl or not snap:
             conn.close()
             return {"error": "No active cylinder"}
             
@@ -68,15 +75,15 @@ class IoTSimulator:
         
         cursor.execute('''
         UPDATE cylinder_status 
-        SET current_gas_weight = ?, days_remaining = ?, updated_at = CURRENT_TIMESTAMP
+        SET current_gas_weight = ?, days_remaining = ?, updated_at = CURRENT_TIMESTAMP, anchor_at = ?
         WHERE id = ?
-        ''', (new_gas, days_rem, cyl["id"]))
+        ''', (new_gas, days_rem, engine.fmt_dt(snap["now"]), cyl["id"]))
         
         # Log to telemetry
         gross = round(cyl["tare_weight"] + new_gas, 2)
         cursor.execute('''
         INSERT INTO iot_telemetry (sensor_id, gross_weight, tare_weight, net_lpg_weight, battery_level, leak_detected)
-        VALUES ('HX711-ESP32-NODE-1', ?, ?, ?, 93, 0)
+        VALUES ('SOFTWARE-USAGE-ENGINE', ?, ?, ?, 93, 0)
         ''', (gross, cyl["tare_weight"], new_gas))
         
         conn.commit()
@@ -133,18 +140,23 @@ class IoTSimulator:
         conn = get_db_connection()
         cursor = conn.cursor()
         
-        burn_rate = 0.42
+        prof_row = cursor.execute("SELECT * FROM user_profile ORDER BY id ASC LIMIT 1").fetchone()
+        prof = dict(prof_row) if prof_row else {}
+        cylinder_capacity = float(prof.get("cylinder_capacity") or cylinder_capacity)
+        burn_rate = engine.prof_rate_safe(prof)
         days_rem = round(cylinder_capacity / burn_rate, 1)
         serial = f"CYL-IND-{random.randint(1000, 9999)}X"
-        now_str = datetime.now().strftime("%Y-%m-%d")
+        now_dt = datetime.now()
+        now_str = now_dt.strftime("%Y-%m-%d")
         
         cursor.execute('''
         INSERT INTO cylinder_status (
             cylinder_serial, installed_date, tare_weight, initial_gas_weight,
             current_gas_weight, burn_rate_kg_per_day, days_remaining,
-            status, is_leak_detected, iot_sync_enabled
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active - 100% Full', 0, 1)
-        ''', (serial, now_str, tare_weight, cylinder_capacity, cylinder_capacity, burn_rate, days_rem))
+            status, is_leak_detected, iot_sync_enabled, anchor_at, measured_at, measured_gas_kg
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active - 100% Full', 0, 1, ?, ?, ?)
+        ''', (serial, now_str, tare_weight, cylinder_capacity, cylinder_capacity, burn_rate, days_rem,
+              engine.fmt_dt(now_dt), engine.fmt_dt(now_dt), cylinder_capacity))
         
         gross = round(tare_weight + cylinder_capacity, 2)
         cursor.execute('''

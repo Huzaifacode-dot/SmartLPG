@@ -14,6 +14,7 @@ from flask_cors import CORS
 from backend.database import get_db_connection, init_db
 from backend.ml_model import predict_consumption, predict_multi_factor_consumption, compute_refill_analytics
 from backend.iot_simulator import IoTSimulator
+from backend import usage_engine as engine
 
 # Base directories
 TEMPLATE_DIR = os.path.join(BASE_DIR, "frontend", "templates")
@@ -81,7 +82,11 @@ def get_profile():
             "use_pressure_cooker": 1,
             "use_saving_lids": 1,
             "cook_in_batches": 1,
-            "reheat_on_stove": 0
+            "reheat_on_stove": 0,
+            "celebrated_festivals": "",
+            "school_calendar_enabled": 1,
+            "household_correction": 1.0,
+            "calibration_count": 0
         }
         for k, v in defaults.items():
             if k not in data or data[k] is None:
@@ -120,7 +125,8 @@ def update_profile():
             "cylinder_capacity", "date_of_last_refill", "current_refill_price", "lead_time_days",
             "cooking_days_per_week", "avg_time_per_meal", "flame_intensity",
             "frequently_cooked_foods", "extra_appliances", "extra_weekly_hours",
-            "use_pressure_cooker", "use_saving_lids", "cook_in_batches", "reheat_on_stove"
+            "use_pressure_cooker", "use_saving_lids", "cook_in_batches", "reheat_on_stove",
+            "celebrated_festivals", "school_calendar_enabled"
         ]
         
         # Calculate family size if adults/children passed
@@ -134,13 +140,17 @@ def update_profile():
             if field in data and field in existing_cols:
                 val = data[field]
                 if field in ["family_size", "adults_count", "children_count", "cooking_meals_per_day", "lead_time_days",
-                             "cooking_days_per_week", "use_pressure_cooker", "use_saving_lids", "cook_in_batches", "reheat_on_stove"]:
+                             "cooking_days_per_week", "use_pressure_cooker", "use_saving_lids", "cook_in_batches", "reheat_on_stove",
+                             "school_calendar_enabled"]:
                     val = int(val)
                 elif field in ["daily_cooking_hours", "cylinder_capacity", "current_refill_price", "extra_weekly_hours"]:
                     val = float(val)
                 elif isinstance(val, list):
                     val = ",".join(str(item) for item in val)
                 update_fields[field] = val
+
+        # Freeze gas used so far at the old rate before the household details change
+        engine.materialize(conn)
 
         if update_fields:
             set_clause = ", ".join([f"{k} = ?" for k in update_fields.keys()])
@@ -183,28 +193,24 @@ def update_profile():
         # Update active cylinder burn rate and days remaining
         cursor.execute("SELECT * FROM cylinder_status ORDER BY id DESC LIMIT 1")
         cyl = cursor.fetchone()
-        days_rem = 0.0
         if cyl:
-            days_rem = round(cyl["current_gas_weight"] / burn_rate, 1) if burn_rate > 0 else 0
-            pred_empty = (datetime.now() + timedelta(days=days_rem)).strftime("%Y-%m-%d")
-            cursor.execute('''
-            UPDATE cylinder_status SET
-                burn_rate_kg_per_day = ?,
-                days_remaining = ?,
-                predicted_empty_date = ?
-            WHERE id = ?
-            ''', (burn_rate, days_rem, pred_empty, cyl["id"]))
+            cursor.execute("UPDATE cylinder_status SET burn_rate_kg_per_day = ? WHERE id = ?", (burn_rate, cyl["id"]))
         else:
-            installed_date = (datetime.now() - timedelta(days=28)).strftime("%Y-%m-%d")
-            days_rem = round(14.2 / burn_rate, 1)
-            pred_empty = (datetime.now() + timedelta(days=days_rem)).strftime("%Y-%m-%d")
+            now_dt = datetime.now()
             cursor.execute('''
             INSERT INTO cylinder_status (
                 cylinder_serial, installed_date, tare_weight, initial_gas_weight,
-                current_gas_weight, burn_rate_kg_per_day, predicted_empty_date, days_remaining,
-                status, is_leak_detected, iot_sync_enabled
-            ) VALUES ('IND-BLR-2026-9921', ?, 15.30, 14.20, 14.20, ?, ?, ?, 'ACTIVE', 0, 1)
-            ''', (installed_date, burn_rate, pred_empty, days_rem))
+                current_gas_weight, burn_rate_kg_per_day, status, is_leak_detected, iot_sync_enabled, anchor_at,
+                measured_at, measured_gas_kg
+            ) VALUES ('IND-BLR-2026-9921', ?, 15.30, ?, ?, ?, 'ACTIVE', 0, 1, ?, ?, ?)
+            ''', (now_dt.strftime("%Y-%m-%d"), cap, cap, burn_rate, engine.fmt_dt(now_dt), engine.fmt_dt(now_dt), cap))
+
+        analytics = engine.build_analytics(conn) or {}
+        days_rem = analytics.get("days_remaining", 0.0)
+        cursor.execute('''
+        UPDATE cylinder_status SET days_remaining = ?, predicted_empty_date = ?
+        WHERE id = (SELECT id FROM cylinder_status ORDER BY id DESC LIMIT 1)
+        ''', (days_rem, analytics.get("depletion_date")))
 
         cursor.execute('''
         INSERT INTO alerts (title, message, alert_type, is_read)
@@ -374,22 +380,15 @@ def get_cylinder_status():
     if not cyl or not user:
         return jsonify({"error": "Data not initialized"}), 500
         
-    lead_time = user["lead_time_days"]
-    user_dict = dict(user)
-    capacity = user_dict.get("cylinder_capacity", cyl["initial_gas_weight"])
-    price = user_dict.get("current_refill_price", 858.00)
-    analytics = compute_refill_analytics(
-        current_gas_kg=cyl["current_gas_weight"],
-        burn_rate_kg_per_day=cyl["burn_rate_kg_per_day"],
-        lead_time_days=lead_time,
-        cylinder_capacity=capacity,
-        refill_price_inr=price
-    )
-    
+    conn = get_db_connection()
+    analytics = engine.build_analytics(conn)
+    conn.close()
+
     res = dict(cyl)
     res.update(analytics)
+    res["current_gas_weight"] = analytics["current_gas_kg"]
     res["tare_weight"] = cyl["tare_weight"]
-    res["gross_weight"] = round(cyl["tare_weight"] + cyl["current_gas_weight"], 2)
+    res["gross_weight"] = round(cyl["tare_weight"] + analytics["current_gas_kg"], 2)
     res["provider"] = user["lpg_provider"]
     res["consumer_number"] = user["consumer_number"]
     return jsonify(res)
@@ -527,7 +526,9 @@ def create_booking():
         ("Mahesh Gowda", "+91 99001 77321")
     ]
     agent_name, agent_phone = random.choice(agents)
-    amount = 858.00
+    amount = float(user["current_refill_price"] or 858.00) if user else 858.00
+    if "cylinder_type" not in data and user:
+        cylinder_type = f"{user['cylinder_capacity']} kg Domestic Refill"
     
     cursor.execute('''
     INSERT INTO bookings (
@@ -662,9 +663,10 @@ def advance_tracking_step(booking_id):
         # Reset cylinder back to low gas level to show depleted state
         cursor.execute('''
         UPDATE cylinder_status 
-        SET current_gas_weight = 2.45, days_remaining = 5.8, is_leak_detected = 0, status = 'Active - Low Gas (17.3%)'
+        SET current_gas_weight = 2.45, days_remaining = 5.8, is_leak_detected = 0, status = 'Active - Low Gas (17.3%)',
+            anchor_at = ?, measured_at = ?, measured_gas_kg = 2.45
         WHERE id = (SELECT id FROM cylinder_status ORDER BY id DESC LIMIT 1)
-        ''')
+        ''', (engine.fmt_dt(datetime.now()), engine.fmt_dt(datetime.now())))
         
         cursor.execute('''
         INSERT INTO alerts (title, message, alert_type, is_read)
@@ -683,34 +685,29 @@ def advance_tracking_step(booking_id):
     
     # If delivered, record in refill history and replenish active cylinder
     if new_status == "DELIVERED":
+        # Close the old cylinder's cycle with real computed values (not calibration:
+        # it was swapped before running out, so we don't know the true end).
+        cycle = engine.close_cylinder_cycle(conn, "replaced") or {}
+        prof = dict(cursor.execute("SELECT * FROM user_profile ORDER BY id ASC LIMIT 1").fetchone() or {})
+        capacity = float(prof.get("cylinder_capacity") or 14.2)
         cursor.execute('''
         INSERT OR IGNORE INTO refill_history (
             booking_id, booking_date, delivery_date, provider, cylinder_capacity,
             amount_paid, days_lasted, avg_daily_consumption, payment_mode, status
-        ) VALUES (?, ?, ?, ?, 14.2, ?, 34, 0.42, ?, 'Delivered')
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Delivered')
         ''', (
             booking_id, row["booking_date"], datetime.now().strftime("%Y-%m-%d"),
-            row["provider"], row["amount"], row["payment_mode"]
+            row["provider"], capacity, row["amount"],
+            int(round(cycle.get("days_lasted", 0))), cycle.get("avg_daily_kg", 0.0), row["payment_mode"]
         ))
         
         # Replenish active cylinder directly on current connection (avoids SQLite lock contention)
-        burn_rate = 0.42
-        days_rem = round(14.2 / burn_rate, 1)
-        serial = f"CYL-IND-{random.randint(1000, 9999)}X"
-        now_str = datetime.now().strftime("%Y-%m-%d")
-        
-        cursor.execute('''
-        INSERT INTO cylinder_status (
-            cylinder_serial, installed_date, tare_weight, initial_gas_weight,
-            current_gas_weight, burn_rate_kg_per_day, days_remaining,
-            status, is_leak_detected, iot_sync_enabled
-        ) VALUES (?, ?, 15.3, 14.2, 14.2, ?, ?, 'Active - 100% Full', 0, 1)
-        ''', (serial, now_str, burn_rate, days_rem))
+        install_cylinder(conn, prof)
         
         cursor.execute('''
         INSERT INTO alerts (title, message, alert_type, is_read)
-        VALUES ('LPG Refill Delivered!', 'Your cylinder has been delivered and mounted successfully (14.2 kg available).', 'success', 0)
-        ''')
+        VALUES ('LPG Refill Delivered!', ?, 'success', 0)
+        ''', (f"Your cylinder has been delivered and mounted successfully ({capacity} kg available).",))
 
     conn.commit()
     conn.close()
@@ -749,9 +746,10 @@ def reset_tracking_demo():
     # Set cylinder back to low gas (2.45 kg) to demonstrate depletion warning and alerts
     cursor.execute('''
     UPDATE cylinder_status 
-    SET current_gas_weight = 2.45, days_remaining = 5.8, is_leak_detected = 0, status = 'Active - Low Gas (17.3%)'
+    SET current_gas_weight = 2.45, days_remaining = 5.8, is_leak_detected = 0, status = 'Active - Low Gas (17.3%)',
+        anchor_at = ?, measured_at = ?, measured_gas_kg = 2.45
     WHERE id = (SELECT id FROM cylinder_status ORDER BY id DESC LIMIT 1)
-    ''')
+    ''', (engine.fmt_dt(datetime.now()), engine.fmt_dt(datetime.now())))
     
     cursor.execute('''
     INSERT INTO alerts (title, message, alert_type, is_read)
@@ -761,6 +759,173 @@ def reset_tracking_demo():
     conn.commit()
     conn.close()
     return jsonify({"success": True, "booking_id": booking_id, "step": 1, "status": "BOOKED", "otp": new_otp})
+
+def install_cylinder(conn, prof=None, tare_weight=15.3):
+    """Mounts a new full cylinder using the household's own ML base rate."""
+    prof = prof or dict(conn.execute("SELECT * FROM user_profile ORDER BY id ASC LIMIT 1").fetchone() or {})
+    capacity = float(prof.get("cylinder_capacity") or 14.2)
+    burn_rate = engine.prof_rate_safe(prof)
+    now_dt = datetime.now()
+    serial = f"CYL-IND-{random.randint(1000, 9999)}X"
+    conn.execute('''
+    INSERT INTO cylinder_status (
+        cylinder_serial, installed_date, tare_weight, initial_gas_weight,
+        current_gas_weight, burn_rate_kg_per_day, days_remaining,
+        status, is_leak_detected, iot_sync_enabled, anchor_at, measured_at, measured_gas_kg
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active - 100% Full', 0, 1, ?, ?, ?)
+    ''', (serial, now_dt.strftime("%Y-%m-%d"), tare_weight, capacity, capacity, burn_rate,
+          round(capacity / burn_rate, 1), engine.fmt_dt(now_dt), engine.fmt_dt(now_dt), capacity))
+    return {"serial": serial, "capacity": capacity, "burn_rate": burn_rate}
+
+# ----------------- CALENDAR-AWARE USAGE APIs -----------------
+@app.route("/api/forecast/calendar", methods=["GET"])
+def get_usage_calendar():
+    days_back = int(request.args.get("back", 6))
+    days_fwd = int(request.args.get("forward", 30))
+    conn = get_db_connection()
+    try:
+        days = engine.build_calendar(conn, days_back=days_back, days_forward=days_fwd)
+        return jsonify({"days": days, "checkin_levels": {k: v[1] for k, v in engine.CHECKIN_LEVELS.items()}})
+    finally:
+        conn.close()
+
+@app.route("/api/events", methods=["GET"])
+def get_usage_events():
+    conn = get_db_connection()
+    try:
+        events = engine.list_events(conn, request.args.get("from"), request.args.get("to"))
+        prof = dict(conn.execute("SELECT celebrated_festivals, school_calendar_enabled FROM user_profile ORDER BY id ASC LIMIT 1").fetchone() or {})
+        return jsonify({
+            "events": events,
+            "event_types": {k: v["label"] for k, v in engine.EVENT_TYPES.items()},
+            "festivals": engine.festival_catalog(),
+            "celebrated_festivals": [k for k in str(prof.get("celebrated_festivals") or "").split(",") if k],
+            "school_calendar_enabled": bool(prof.get("school_calendar_enabled", 1)),
+        })
+    finally:
+        conn.close()
+
+@app.route("/api/events", methods=["POST"])
+def create_usage_event():
+    data = request.json or {}
+    etype = str(data.get("event_type", "")).strip()
+    if etype not in engine.EVENT_TYPES:
+        return jsonify({"status": "failed", "error": f"Unknown event type '{etype}'."}), 400
+    try:
+        start = engine.parse_date(data.get("start_date"))
+        end = engine.parse_date(data.get("end_date") or data.get("start_date"))
+    except Exception:
+        return jsonify({"status": "failed", "error": "Valid start and end dates are required (YYYY-MM-DD)."}), 400
+    if end < start:
+        start, end = end, start
+    if (end - start).days > 120:
+        return jsonify({"status": "failed", "error": "An event can span at most 120 days."}), 400
+    people = data.get("people_delta")
+    people = int(people) if people not in (None, "") else None
+    mult = data.get("multiplier")
+    mult = float(mult) if mult not in (None, "") else None
+    if mult is not None and not (0 <= mult <= 3):
+        return jsonify({"status": "failed", "error": "Multiplier must be between 0 and 3."}), 400
+    title = str(data.get("title") or "").strip() or engine.EVENT_TYPES[etype]["label"]
+
+    conn = get_db_connection()
+    try:
+        cur = conn.execute('''
+        INSERT INTO usage_events (event_type, title, start_date, end_date, people_delta, multiplier, note)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''', (etype, title, start.isoformat(), end.isoformat(), people, mult, data.get("note")))
+        conn.commit()
+        return jsonify({"status": "success", "id": cur.lastrowid, "message": f"'{title}' added to the usage calendar."})
+    finally:
+        conn.close()
+
+@app.route("/api/events/<int:event_id>", methods=["DELETE"])
+def delete_usage_event(event_id):
+    conn = get_db_connection()
+    try:
+        cur = conn.execute("DELETE FROM usage_events WHERE id = ?", (event_id,))
+        conn.commit()
+        if cur.rowcount == 0:
+            return jsonify({"status": "failed", "error": "Event not found"}), 404
+        return jsonify({"status": "success"})
+    finally:
+        conn.close()
+
+@app.route("/api/checkin", methods=["POST"])
+def daily_checkin():
+    data = request.json or {}
+    level = str(data.get("level", "")).strip()
+    if level not in engine.CHECKIN_LEVELS and level != "clear":
+        return jsonify({"status": "failed", "error": "level must be none, less, normal, more or clear"}), 400
+    try:
+        day = engine.parse_date(data.get("date") or datetime.now().strftime("%Y-%m-%d"))
+    except Exception:
+        return jsonify({"status": "failed", "error": "Invalid date"}), 400
+    if day > datetime.now().date():
+        return jsonify({"status": "failed", "error": "You can only check in for today or past days."}), 400
+    conn = get_db_connection()
+    try:
+        if level == "clear":
+            conn.execute("DELETE FROM daily_checkins WHERE checkin_date = ?", (day.isoformat(),))
+        else:
+            conn.execute('''
+            INSERT INTO daily_checkins (checkin_date, level) VALUES (?, ?)
+            ON CONFLICT(checkin_date) DO UPDATE SET level = excluded.level
+            ''', (day.isoformat(), level))
+        conn.commit()
+        return jsonify({"status": "success", "date": day.isoformat(), "level": level})
+    finally:
+        conn.close()
+
+@app.route("/api/cylinder/level-check", methods=["POST"])
+def cylinder_level_check():
+    data = request.json or {}
+    method = data.get("method")
+    value = data.get("value")
+    conn = get_db_connection()
+    try:
+        result = engine.apply_level_check(conn, method, value)
+        msg = (f"Level check saved: {result['measured_kg']} kg measured vs {result['predicted_kg']} kg predicted.")
+        if result["calibration"]:
+            c = result["calibration"]
+            msg += f" Household factor {c['old_correction']} → {c['new_correction']}."
+        conn.execute("INSERT INTO alerts (title, message, alert_type, is_read) VALUES ('Gas Level Checked', ?, 'info', 0)", (msg,))
+        conn.commit()
+        result.update({"status": "success", "message": msg})
+        return jsonify(result)
+    except ValueError as e:
+        return jsonify({"status": "failed", "error": str(e)}), 400
+    finally:
+        conn.close()
+
+@app.route("/api/cylinder/ran-out", methods=["POST"])
+def cylinder_ran_out():
+    """Cylinder is empty: exact ground truth. Calibrate, log the cycle, mount the next cylinder."""
+    conn = get_db_connection()
+    try:
+        cycle = engine.close_cylinder_cycle(conn, "ran_out", calibrate=True)
+        if cycle is None:
+            return jsonify({"status": "failed", "error": "No active cylinder"}), 400
+        new_cyl = install_cylinder(conn)
+        msg = f"Cylinder lasted {cycle['days_lasted']} days ({cycle['avg_daily_kg']} kg/day)."
+        if cycle["calibration"]:
+            c = cycle["calibration"]
+            msg += f" Prediction learned from this cycle: household factor {c['old_correction']} → {c['new_correction']}."
+        conn.execute("INSERT INTO alerts (title, message, alert_type, is_read) VALUES ('Cylinder Cycle Recorded', ?, 'success', 0)", (msg,))
+        conn.commit()
+        return jsonify({"status": "success", "message": msg, "cycle": cycle, "new_cylinder": new_cyl})
+    finally:
+        conn.close()
+
+@app.route("/api/cycles", methods=["GET"])
+def get_cylinder_cycles():
+    conn = get_db_connection()
+    try:
+        rows = [dict(r) for r in conn.execute("SELECT * FROM cylinder_cycles ORDER BY id DESC LIMIT 20").fetchall()]
+        checks = [dict(r) for r in conn.execute("SELECT * FROM level_checks ORDER BY id DESC LIMIT 20").fetchall()]
+        return jsonify({"cycles": rows, "level_checks": checks})
+    finally:
+        conn.close()
 
 # ----------------- ALERTS & NOTIFICATIONS APIs -----------------
 @app.route("/api/alerts", methods=["GET"])

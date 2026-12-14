@@ -95,6 +95,12 @@ def init_db():
         ("use_saving_lids", "INTEGER DEFAULT 1"),
         ("cook_in_batches", "INTEGER DEFAULT 1"),
         ("reheat_on_stove", "INTEGER DEFAULT 0"),
+        # Calendar-aware engine (Phase 2)
+        ("celebrated_festivals", "TEXT DEFAULT ''"),
+        ("school_calendar_enabled", "INTEGER DEFAULT 1"),
+        ("household_correction", "REAL DEFAULT 1.0"),
+        ("calibration_count", "INTEGER DEFAULT 0"),
+        ("last_calibrated_at", "TEXT"),
     ]
     for col_name, col_def in new_cols:
         if col_name not in existing_cols:
@@ -180,6 +186,82 @@ def init_db():
         battery_level INTEGER NOT NULL,
         leak_detected INTEGER DEFAULT 0,
         recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
+
+    # Anchor = the moment current_gas_weight was last known (install, level check, cooking session)
+    cursor.execute("PRAGMA table_info(cylinder_status)")
+    cyl_cols = {col[1] for col in cursor.fetchall()}
+    # measured_* = last level that was actually known (install, level check), used for calibration
+    if "measured_at" not in cyl_cols:
+        cursor.execute("ALTER TABLE cylinder_status ADD COLUMN measured_at TEXT")
+        cursor.execute("ALTER TABLE cylinder_status ADD COLUMN measured_gas_kg REAL")
+        cursor.execute("""
+        UPDATE cylinder_status SET measured_at = installed_date || ' 08:00:00', measured_gas_kg = initial_gas_weight
+        WHERE measured_at IS NULL
+        """)
+    if "anchor_at" not in cyl_cols:
+        cursor.execute("ALTER TABLE cylinder_status ADD COLUMN anchor_at TEXT")
+        cursor.execute("""
+        UPDATE cylinder_status
+        SET anchor_at = CASE
+            WHEN current_gas_weight >= initial_gas_weight THEN installed_date || ' 08:00:00'
+            ELSE COALESCE(datetime(updated_at, 'localtime'), installed_date || ' 08:00:00')
+        END
+        WHERE anchor_at IS NULL
+        """)
+
+    # Calendar-aware usage: user-entered events (guests, family away, occasions...)
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS usage_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_type TEXT NOT NULL,      -- guests, occasion, family_away, eating_out, fasting, custom
+        title TEXT NOT NULL,
+        start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        people_delta INTEGER,          -- guests count / people away
+        multiplier REAL,               -- explicit override (optional)
+        note TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
+
+    # One-tap daily cooking check-ins
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS daily_checkins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        checkin_date TEXT UNIQUE NOT NULL,
+        level TEXT NOT NULL,           -- none, less, normal, more
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
+
+    # Manual gas level checks (bathroom scale / wet-cloth test)
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS level_checks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        cylinder_id INTEGER,
+        checked_at TEXT NOT NULL,
+        method TEXT NOT NULL,
+        input_value TEXT,
+        measured_kg REAL NOT NULL,
+        predicted_kg REAL NOT NULL
+    )
+    ''')
+
+    # Completed cylinder lifetimes (ground truth for calibration and ML retraining)
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS cylinder_cycles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        cylinder_serial TEXT,
+        installed_date TEXT,
+        ended_at TEXT NOT NULL,
+        end_reason TEXT NOT NULL,      -- ran_out, replaced
+        capacity_kg REAL,
+        used_kg REAL,
+        days_lasted REAL,
+        avg_daily_kg REAL,
+        predicted_remaining_kg REAL
     )
     ''')
 
@@ -283,11 +365,13 @@ def seed_initial_data(conn):
         INSERT INTO cylinder_status (
             cylinder_serial, installed_date, tare_weight, initial_gas_weight,
             current_gas_weight, burn_rate_kg_per_day, predicted_empty_date,
-            days_remaining, status, is_leak_detected, iot_sync_enabled
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            days_remaining, status, is_leak_detected, iot_sync_enabled, anchor_at, measured_at, measured_gas_kg
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             "CYL-IND-9942B", installed_date, 15.3, 14.2, current_gas,
-            burn_rate, pred_empty, days_rem, "Active - Low Gas Alert", 0, 1
+            burn_rate, pred_empty, days_rem, "Active - Low Gas Alert", 0, 1,
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S"), current_gas
         ))
 
     # Seed an active booking in progress for demonstration

@@ -61,6 +61,14 @@ Households frequently face uncertainty regarding the exact remaining LPG in thei
 7. **"What-If" AI Consumption Calculator**:
    - Interactive sliders for family size, meals, and hours to test hypothetical burn rates and cylinder longevity.
 
+8. **Calendar-Aware Usage Engine (Phase 2)** — `backend/usage_engine.py`:
+   - Remaining gas is calculated from the calendar: `capacity − Σ daily burn since the last known level`. No sensor is needed.
+   - Daily burn = ML base rate × household correction × day factor (weekends, festivals, school vacations, guests, family away, occasions, fasting).
+   - Festival and school calendars live in `backend/data/calendar_events.json` (approximate dates, so edit them for your region). Each household picks the festivals it celebrates.
+   - One-tap daily check-ins (Didn't cook / Less / Normal / More) override that day's estimate.
+   - Self-calibration: a bathroom-scale reading, a wet-cloth level test, or "Cylinder ran out" is compared with the prediction, and the household correction factor is updated after each one.
+   - A Monte Carlo forecast gives an empty-date range (P10–P90). The booking recommendation uses the early end of that range, and confidence is computed from its spread.
+
 ---
 
 ## 🛠️ Technology Stack

@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   goToWizardStep(1);
   initAuthHandlers();
   checkAuthStatus();
+  initUsageCalendar();
   
   // Refresh cylinder telemetry every 15 seconds
   setInterval(refreshTelemetry, 15000);
@@ -65,7 +66,8 @@ async function loadAllData() {
     fetchActiveBooking(),
     fetchRefillHistory(),
     fetchAlerts(),
-    fetchIoTTelemetry()
+    fetchIoTTelemetry(),
+    fetchUsageCalendar()
   ]);
 }
 
@@ -237,6 +239,7 @@ async function fetchCylinderStatus() {
     renderCylinderCard(data);
     renderPredictionCard(data);
     renderAlertBanner(data);
+    renderForecastSummary(data);
     if (currentChartMode === 'projection') {
       drawDepletionCountdownChart(data);
     }
@@ -277,7 +280,10 @@ function renderCylinderCard(cyl) {
   
   const statusBadge = document.getElementById('cylinderStatusBadge');
   if (statusBadge) {
-    statusBadge.textContent = cyl.status;
+    // Status follows the live computed level (the stored label is only set at install time)
+    statusBadge.textContent = cyl.is_leak_detected
+      ? cyl.status
+      : (pct <= 20 ? `Low Gas · ${pct}%` : (pct >= 98 ? 'Active · Full' : `Active · ${pct}%`));
     if (cyl.is_leak_detected) {
       statusBadge.className = 'status-pill';
       statusBadge.style.color = '#f43f5e';
@@ -313,7 +319,10 @@ function renderPredictionCard(cyl) {
   setTxt('predDailyCostVal', `₹${cyl.daily_cost_inr || (cyl.daily_burn_rate_kg * 60.42).toFixed(2)} / day`);
   setTxt('predDepletionDateVal', cyl.depletion_date_formatted || cyl.depletion_date);
   setTxt('predRecBookingVal', cyl.recommended_booking_date_formatted || cyl.recommended_booking_date);
-  setTxt('predConfidenceVal', `🎯 ${cyl.confidence_score || 97}% Confidence`);
+  setTxt('predConfidenceVal', `🎯 ${cyl.confidence_score}% Confidence`);
+  if (cyl.forecast_range) {
+    setTxt('predRangeVal', `Likely empty between ${cyl.forecast_range.label}`);
+  }
   
   const bookBtn = document.getElementById('quickBookRefillBtn');
   if (bookBtn) {
@@ -648,13 +657,14 @@ function drawDepletionCountdownChart(cyl) {
   const h = rect.height;
   ctx.clearRect(0, 0, w, h);
   
-  setTxt('chartCaptionText', `● Real-time countdown from ${cyl.current_gas_kg} kg to 0 kg. Safe buffer: ≤ ${cyl.lead_time_days} days.`);
+  setTxt('chartCaptionText', `● Day-by-day forecast from ${cyl.current_gas_kg} kg to 0 kg, including festivals & events. Safe buffer: ≤ ${cyl.lead_time_days} days.`);
   
   const padding = { top: 25, right: 30, bottom: 40, left: 45 };
   const graphW = w - padding.left - padding.right;
   const graphH = h - padding.top - padding.bottom;
   
-  const totalDays = Math.max(5, Math.ceil(cyl.days_remaining));
+  const series = Array.isArray(cyl.forecast_series) ? cyl.forecast_series : null;
+  const totalDays = series && series.length ? series.length : Math.max(5, Math.ceil(cyl.days_remaining));
   const maxGas = Math.max(3.0, cyl.current_gas_kg * 1.2);
   const burnRate = cyl.daily_burn_rate_kg || 0.42;
   const leadTime = cyl.lead_time_days || 3;
@@ -697,7 +707,9 @@ function drawDepletionCountdownChart(cyl) {
   // Draw Countdown Curve
   const points = [];
   for (let d = 0; d <= totalDays; d++) {
-    const gasRem = Math.max(0, cyl.current_gas_kg - d * burnRate);
+    const gasRem = series
+      ? (d === 0 ? cyl.current_gas_kg : Math.max(0, series[d - 1].remaining_kg))
+      : Math.max(0, cyl.current_gas_kg - d * burnRate);
     const x = padding.left + (d / totalDays) * graphW;
     const y = padding.top + graphH * (1 - gasRem / maxGas);
     points.push({ x, y, day: d, gas: gasRem });
@@ -733,11 +745,14 @@ function drawDepletionCountdownChart(cyl) {
     ctx.strokeStyle = pointBorderColor;
     ctx.stroke();
     
-    // Label day
-    ctx.fillStyle = axisLabelColor;
-    ctx.font = '10px Plus Jakarta Sans';
-    ctx.textAlign = 'center';
-    ctx.fillText(`+${pt.day}d`, pt.x, h - padding.bottom + 18);
+    // Label day (thinned so long forecasts stay readable)
+    const labelStep = Math.max(1, Math.ceil(totalDays / 10));
+    if (pt.day % labelStep === 0 || i === points.length - 1) {
+      ctx.fillStyle = axisLabelColor;
+      ctx.font = '10px Plus Jakarta Sans';
+      ctx.textAlign = 'center';
+      ctx.fillText(`+${pt.day}d`, pt.x, h - padding.bottom + 18);
+    }
     
     // Weight value on key points
     if (i === 0 || i === points.length - 1 || pt.day === totalDays - leadTime) {
@@ -1617,4 +1632,339 @@ async function fastForward25DaysDemo() {
   } catch (err) {
     console.error('Error fast-forwarding 25 days:', err);
   }
+}
+
+
+// ==========================================
+// CALENDAR-AWARE USAGE: EVENTS, FESTIVALS, CHECK-INS, LEVEL CHECKS
+// ==========================================
+
+let ucCalendarDays = [];
+let ucSelectedDate = null;       // date the check-in buttons apply to
+let ucEventsMeta = null;         // festivals catalog + preferences
+let ucLevelMethod = 'scale';
+let ucClothLevel = 'half';
+
+const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const fmtShortDate = (iso) => {
+  const d = new Date(`${iso}T00:00:00`);
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+};
+
+async function fetchUsageCalendar() {
+  try {
+    const res = await fetch('/api/forecast/calendar?back=6&forward=30');
+    if (!res.ok) return;
+    const data = await res.json();
+    ucCalendarDays = data.days || [];
+    if (!ucSelectedDate) ucSelectedDate = todayIso();
+    renderDayStrip();
+    renderCheckinState();
+  } catch (err) {
+    console.error('Error fetching usage calendar:', err);
+  }
+}
+
+function ucLevelClass(day) {
+  if (day.factor <= 0.05) return 'uc-lvl-off';
+  if (day.factor < 0.85) return 'uc-lvl-low';
+  if (day.factor <= 1.2) return 'uc-lvl-normal';
+  if (day.factor <= 1.45) return 'uc-lvl-high';
+  return 'uc-lvl-peak';
+}
+
+function renderDayStrip() {
+  const strip = document.getElementById('ucDayStrip');
+  if (!strip) return;
+  // Scale so a normal day sits around mid-height and festivals/guests stand out
+  const kgs = ucCalendarDays.map(d => d.expected_kg).filter(k => k > 0).sort((a, b) => a - b);
+  const typical = kgs.length ? kgs[Math.floor(kgs.length / 2)] : 0.4;
+  const maxKg = Math.max(typical * 1.9, ...ucCalendarDays.map(d => d.expected_kg));
+  const checkinIcons = { none: '🚫', less: '🥣', normal: '🍛', more: '🍲' };
+  strip.innerHTML = ucCalendarDays.map(d => {
+    const pct = Math.max(4, Math.round((d.expected_kg / maxKg) * 100));
+    const reasons = d.reasons.length ? d.reasons.join(' · ') : 'Normal day';
+    const title = `${d.weekday} ${d.day} ${d.month}: ~${d.expected_kg} kg (${d.factor}×) — ${reasons}`;
+    const classes = ['uc-day', ucLevelClass(d)];
+    if (d.is_today) classes.push('uc-today');
+    if (d.is_past) classes.push('uc-past');
+    if (d.date === ucSelectedDate) classes.push('uc-selected');
+    const selectable = d.is_past || d.is_today;
+    return `<button type="button" class="${classes.join(' ')}" data-date="${d.date}" title="${escapeHtml(title)}" ${selectable ? '' : 'data-future="1"'}>
+        <span class="uc-day-wd">${d.weekday}</span>
+        <span class="uc-day-num tabular-nums">${d.day}</span>
+        <span class="uc-day-bar"><span style="height:${pct}%"></span></span>
+        <span class="uc-day-kg tabular-nums">${d.expected_kg.toFixed(2)}</span>
+        <span class="uc-day-tag">${d.checkin ? checkinIcons[d.checkin] : (d.reasons.find(r => r !== 'Weekend') ? '●' : '&nbsp;')}</span>
+      </button>`;
+  }).join('');
+
+  strip.querySelectorAll('.uc-day').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.future) {
+        ucOpenAddEventFor(btn.dataset.date);
+        return;
+      }
+      ucSelectedDate = btn.dataset.date;
+      renderDayStrip();
+      renderCheckinState();
+    });
+  });
+
+  // Keep "today" in view on first render
+  const todayEl = strip.querySelector('.uc-today');
+  if (todayEl && !strip.dataset.scrolled) {
+    strip.scrollLeft = Math.max(0, todayEl.offsetLeft - 120);
+    strip.dataset.scrolled = '1';
+  }
+}
+
+function renderCheckinState() {
+  const day = ucCalendarDays.find(d => d.date === ucSelectedDate);
+  setTxt('ucCheckinDateLbl', ucSelectedDate === todayIso() ? 'Today' : fmtShortDate(ucSelectedDate));
+  document.querySelectorAll('#ucCheckinGroup .uc-checkin-btn').forEach(b => {
+    b.classList.toggle('active', !!day && day.checkin === b.dataset.level);
+  });
+}
+
+function renderForecastSummary(cyl) {
+  if (!cyl) return;
+  const r = cyl.forecast_range || {};
+  setTxt('ucLikelyEmpty', r.likely ? `${r.likely} (~${r.p50_days} d)` : cyl.depletion_date_formatted);
+  setTxt('ucRange', r.label || '—');
+  setTxt('ucTodayBurn', `${cyl.today_burn_kg} kg`);
+  const cal = cyl.calibration || { correction: 1, count: 0 };
+  const learned = cal.count ? `learned from ${cal.count} check${cal.count > 1 ? 's' : ''}` : 'not calibrated yet';
+  setTxt('ucCorrection', `${Number(cal.correction).toFixed(2)}× · ${learned}`);
+
+  const conflict = document.getElementById('ucDeliveryConflict');
+  if (conflict) {
+    conflict.style.display = cyl.delivery_conflict ? 'block' : 'none';
+    conflict.textContent = cyl.delivery_conflict ? `⚠️ ${cyl.delivery_conflict}` : '';
+  }
+
+  const list = document.getElementById('ucEventList');
+  if (list) {
+    const evs = cyl.upcoming_events || [];
+    if (!evs.length) {
+      list.innerHTML = '<li class="uc-empty">No festivals or events before your next refill. Add guests, trips or occasions with “＋ Add Event”.</li>';
+    } else {
+      list.innerHTML = evs.map(e => {
+        const range = e.start_date === e.end_date ? fmtShortDate(e.start_date) : `${fmtShortDate(e.start_date)} – ${fmtShortDate(e.end_date)}`;
+        const effect = e.multiplier === 0 ? 'no cooking' : `${e.multiplier}× gas`;
+        const tone = e.multiplier < 1 ? 'uc-effect-down' : 'uc-effect-up';
+        const del = e.source === 'user' && e.id ? `<button type="button" class="uc-del-btn" data-id="${e.id}" title="Remove event" aria-label="Remove event">✕</button>` : `<span class="uc-src-tag">${e.event_type === 'festival' ? 'Festival' : 'School'}</span>`;
+        return `<li class="uc-event-item">
+            <div><strong>${escapeHtml(e.title)}</strong><div class="uc-event-dates tabular-nums">${range}</div></div>
+            <div class="uc-event-right"><span class="uc-effect ${tone} tabular-nums">${effect}</span>${del}</div>
+          </li>`;
+      }).join('');
+      list.querySelectorAll('.uc-del-btn').forEach(btn => btn.addEventListener('click', () => ucDeleteEvent(btn.dataset.id)));
+    }
+  }
+}
+
+async function ucRefreshAll() {
+  await Promise.all([fetchCylinderStatus(), fetchUsageCalendar(), fetchAlerts()]);
+}
+
+async function ucPostJson(url, body, method = 'POST') {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.status === 'failed') throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function ucCheckin(level) {
+  try {
+    const day = ucCalendarDays.find(d => d.date === ucSelectedDate);
+    const clearing = day && day.checkin === level;   // tapping the active choice clears it
+    await ucPostJson('/api/checkin', { date: ucSelectedDate, level: clearing ? 'clear' : level });
+    showToast(clearing ? 'Check-in cleared' : `✓ Check-in saved for ${ucSelectedDate === todayIso() ? 'today' : fmtShortDate(ucSelectedDate)}`);
+    await ucRefreshAll();
+  } catch (err) {
+    showToast(`❌ ${err.message}`);
+  }
+}
+
+async function ucDeleteEvent(id) {
+  try {
+    await ucPostJson(`/api/events/${id}`, null, 'DELETE');
+    showToast('Event removed from the usage calendar');
+    await ucRefreshAll();
+  } catch (err) {
+    showToast(`❌ ${err.message}`);
+  }
+}
+
+function ucSyncEventForm() {
+  const type = document.getElementById('ucEventType')?.value;
+  const peopleField = document.getElementById('ucPeopleField');
+  const multField = document.getElementById('ucMultiplierField');
+  const peopleInput = document.getElementById('ucEventPeople');
+  const defaults = { occasion: 1.5, eating_out: 0.5, fasting: 0.85, custom: 1.0 };
+  if (type === 'guests' || type === 'family_away') {
+    peopleField.style.display = 'block';
+    multField.style.display = 'none';
+    setTxt('ucPeopleLbl', type === 'guests' ? 'Number of guests' : 'People away (leave empty = whole family)');
+    document.getElementById('ucPeopleHint').style.display = type === 'family_away' ? 'block' : 'none';
+    peopleInput.required = type === 'guests';
+    if (type === 'family_away') peopleInput.value = '';
+    else if (!peopleInput.value) peopleInput.value = 2;
+  } else {
+    peopleField.style.display = 'none';
+    multField.style.display = 'block';
+    peopleInput.required = false;
+    const slider = document.getElementById('ucEventMultiplier');
+    slider.value = defaults[type] ?? 1.0;
+    setTxt('ucMultiplierVal', `${Number(slider.value).toFixed(2)}×`);
+  }
+}
+
+function ucOpenAddEventFor(dateIso) {
+  const start = dateIso || todayIso();
+  setVal('ucEventStart', start);
+  setVal('ucEventEnd', start);
+  setVal('ucEventTitle', '');
+  ucSyncEventForm();
+  openModal('ucAddEventModal');
+}
+
+async function ucOpenFestivals() {
+  try {
+    const res = await fetch('/api/events');
+    ucEventsMeta = await res.json();
+    const chosen = new Set(ucEventsMeta.celebrated_festivals || []);
+    const grid = document.getElementById('ucFestivalChips');
+    grid.innerHTML = (ucEventsMeta.festivals || []).map(f => `
+      <button type="button" class="uc-chip ${chosen.has(f.key) ? 'active' : ''}" data-key="${escapeHtml(f.key)}">
+        ${escapeHtml(f.name)}<small class="tabular-nums">${f.next_date ? fmtShortDate(f.next_date) : '—'} · ${f.multiplier}×</small>
+      </button>`).join('');
+    grid.querySelectorAll('.uc-chip').forEach(c => c.addEventListener('click', () => c.classList.toggle('active')));
+    const toggle = document.getElementById('ucSchoolToggle');
+    if (toggle) toggle.checked = !!ucEventsMeta.school_calendar_enabled;
+    openModal('ucFestivalsModal');
+  } catch (err) {
+    showToast('❌ Could not load festival calendar');
+  }
+}
+
+function ucSetLevelMethod(method) {
+  ucLevelMethod = method;
+  document.querySelectorAll('.uc-method-tabs .chart-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.method === method));
+  document.getElementById('ucMethodScale').style.display = method === 'scale' ? 'block' : 'none';
+  document.getElementById('ucMethodCloth').style.display = method === 'wet_cloth' ? 'block' : 'none';
+}
+
+function initUsageCalendar() {
+  document.getElementById('ucOpenAddEventBtn')?.addEventListener('click', () => ucOpenAddEventFor(todayIso()));
+  document.getElementById('ucOpenFestivalsBtn')?.addEventListener('click', ucOpenFestivals);
+  document.getElementById('ucOpenLevelCheckBtn')?.addEventListener('click', () => {
+    if (currentCylinder) setTxt('ucTareLbl', currentCylinder.tare_weight);
+    ucSetLevelMethod('scale');
+    openModal('ucLevelCheckModal');
+  });
+
+  document.querySelectorAll('#ucCheckinGroup .uc-checkin-btn').forEach(btn => {
+    btn.addEventListener('click', () => ucCheckin(btn.dataset.level));
+  });
+
+  document.getElementById('ucEventType')?.addEventListener('change', ucSyncEventForm);
+  document.getElementById('ucEventMultiplier')?.addEventListener('input', (e) => {
+    setTxt('ucMultiplierVal', `${Number(e.target.value).toFixed(2)}×`);
+  });
+  document.getElementById('ucEventStart')?.addEventListener('change', (e) => {
+    const end = document.getElementById('ucEventEnd');
+    if (end && (!end.value || end.value < e.target.value)) end.value = e.target.value;
+  });
+
+  document.getElementById('ucAddEventForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const type = document.getElementById('ucEventType').value;
+    const payload = {
+      event_type: type,
+      title: document.getElementById('ucEventTitle').value.trim(),
+      start_date: document.getElementById('ucEventStart').value,
+      end_date: document.getElementById('ucEventEnd').value
+    };
+    if (type === 'guests' || type === 'family_away') {
+      const n = document.getElementById('ucEventPeople').value;
+      if (n !== '') payload.people_delta = parseInt(n, 10);
+    } else {
+      payload.multiplier = parseFloat(document.getElementById('ucEventMultiplier').value);
+    }
+    try {
+      const data = await ucPostJson('/api/events', payload);
+      closeModal('ucAddEventModal');
+      showToast(`📅 ${data.message}`);
+      await ucRefreshAll();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  document.getElementById('ucFestivalsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const keys = [...document.querySelectorAll('#ucFestivalChips .uc-chip.active')].map(c => c.dataset.key);
+    const school = document.getElementById('ucSchoolToggle').checked ? 1 : 0;
+    try {
+      await ucPostJson('/api/profile', { celebrated_festivals: keys.join(','), school_calendar_enabled: school }, 'PUT');
+      closeModal('ucFestivalsModal');
+      showToast(`🪔 ${keys.length} festival${keys.length === 1 ? '' : 's'} added to your forecast`);
+      await ucRefreshAll();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  document.querySelectorAll('.uc-method-tabs .chart-tab-btn').forEach(b => {
+    b.addEventListener('click', () => ucSetLevelMethod(b.dataset.method));
+  });
+  document.querySelectorAll('#ucClothLevels .uc-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      ucClothLevel = c.dataset.level;
+      document.querySelectorAll('#ucClothLevels .uc-chip').forEach(x => x.classList.toggle('active', x === c));
+    });
+  });
+
+  document.getElementById('ucLevelCheckForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let value = ucClothLevel;
+    if (ucLevelMethod === 'scale') {
+      value = parseFloat(document.getElementById('ucScaleValue').value);
+      if (!value) { showToast('❌ Enter the scale reading in kg'); return; }
+    }
+    try {
+      const data = await ucPostJson('/api/cylinder/level-check', { method: ucLevelMethod, value });
+      closeModal('ucLevelCheckModal');
+      showToast(`⚖️ ${data.message}`);
+      await ucRefreshAll();
+      await fetchIoTTelemetry();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  document.getElementById('ucRanOutBtn')?.addEventListener('click', async () => {
+    if (!confirm('Mark the current cylinder as empty and start tracking the next full cylinder?')) return;
+    try {
+      const data = await ucPostJson('/api/cylinder/ran-out');
+      showToast(`✓ ${data.message}`);
+      await Promise.all([ucRefreshAll(), fetchIoTTelemetry(), fetchRefillHistory()]);
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
 }

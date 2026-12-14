@@ -1,0 +1,32 @@
+{
+  "_note": "Approximate dates for 2026-2027. Lunar festivals (Eid, Ramadan, Holi, Diwali, Onam...) move every year and vary by region, so check and edit these ranges. Multiplier = expected cooking-gas use on that day compared to a normal day.",
+  "festivals": [
+    {"key": "sankranti", "name": "Makar Sankranti / Pongal", "multiplier": 1.5,
+     "dates": [["2026-01-14", "2026-01-16"], ["2027-01-14", "2027-01-16"]]},
+    {"key": "ramadan", "name": "Ramadan (Sehri & Iftar)", "multiplier": 1.2,
+     "dates": [["2026-02-18", "2026-03-19"], ["2027-02-08", "2027-03-09"]]},
+    {"key": "eid_ul_fitr", "name": "Eid-ul-Fitr", "multiplier": 1.7,
+     "dates": [["2026-03-20", "2026-03-22"], ["2027-03-10", "2027-03-12"]]},
+    {"key": "holi", "name": "Holi", "multiplier": 1.4,
+     "dates": [["2026-03-03", "2026-03-04"], ["2027-03-21", "2027-03-22"]]},
+    {"key": "ugadi", "name": "Ugadi / Gudi Padwa", "multiplier": 1.4,
+     "dates": [["2026-03-19", "2026-03-19"], ["2027-04-07", "2027-04-07"]]},
+    {"key": "eid_ul_adha", "name": "Eid-ul-Adha (Bakrid)", "multiplier": 1.7,
+     "dates": [["2026-05-27", "2026-05-29"], ["2027-05-16", "2027-05-18"]]},
+    {"key": "onam", "name": "Onam", "multiplier": 1.5,
+     "dates": [["2026-08-25", "2026-08-26"], ["2027-09-11", "2027-09-12"]]},
+    {"key": "ganesh_chaturthi", "name": "Ganesh Chaturthi", "multiplier": 1.4,
+     "dates": [["2026-09-14", "2026-09-15"], ["2027-09-04", "2027-09-05"]]},
+    {"key": "navratri", "name": "Navratri / Dasara", "multiplier": 1.15,
+     "dates": [["2026-10-11", "2026-10-20"], ["2027-09-30", "2027-10-09"]]},
+    {"key": "diwali", "name": "Deepavali", "multiplier": 1.6,
+     "dates": [["2026-11-06", "2026-11-10"], ["2027-10-27", "2027-10-31"]]},
+    {"key": "christmas", "name": "Christmas & New Year", "multiplier": 1.4,
+     "dates": [["2026-12-24", "2026-12-26"], ["2026-12-31", "2027-01-01"], ["2027-12-24", "2027-12-26"], ["2027-12-31", "2028-01-01"]]}
+  ],
+  "school_vacations": [
+    {"name": "School summer vacation", "dates": [["2026-04-11", "2026-05-28"], ["2027-04-10", "2027-05-28"]]},
+    {"name": "School Dasara holidays", "dates": [["2026-10-03", "2026-10-18"], ["2027-09-25", "2027-10-10"]]},
+    {"name": "School winter break", "dates": [["2026-12-24", "2027-01-01"], ["2027-12-24", "2028-01-01"]]}
+  ]
+}

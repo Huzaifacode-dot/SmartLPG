@@ -244,6 +244,7 @@
           <div class="prediction-highlight-box">
             <div class="pred-days-count tabular-nums" id="predDaysVal">4.6 Days</div>
             <div class="pred-label">Estimated Remaining Gas Period</div>
+            <div class="pred-range-line tabular-nums" id="predRangeVal" title="80% of simulated futures end inside this range">Likely empty between — </div>
           </div>
 
           <div class="prediction-specs-grid">
@@ -382,6 +383,80 @@
       </section>
 
     </main>
+
+    <!-- CALENDAR-AWARE USAGE: FESTIVALS, EVENTS, CHECK-INS & SELF-CALIBRATION -->
+    <section class="glass-panel uc-section" id="usageCalendarSection">
+      <div class="card-header uc-header">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Usage Calendar &amp; Smart Forecast</span>
+        </div>
+        <div class="uc-header-actions">
+          <button type="button" class="btn-secondary uc-btn" id="ucOpenFestivalsBtn">🪔 Festivals</button>
+          <button type="button" class="btn-secondary uc-btn" id="ucOpenLevelCheckBtn">⚖️ Check Gas Level</button>
+          <button type="button" class="btn-primary uc-btn" id="ucOpenAddEventBtn">＋ Add Event</button>
+        </div>
+      </div>
+
+      <div class="uc-summary-row">
+        <div class="uc-summary-tile">
+          <div class="uc-summary-lbl">Most likely empty</div>
+          <div class="uc-summary-val tabular-nums" id="ucLikelyEmpty">—</div>
+        </div>
+        <div class="uc-summary-tile">
+          <div class="uc-summary-lbl">Forecast range (P10–P90)</div>
+          <div class="uc-summary-val tabular-nums" id="ucRange">—</div>
+        </div>
+        <div class="uc-summary-tile">
+          <div class="uc-summary-lbl">Today's expected use</div>
+          <div class="uc-summary-val tabular-nums" id="ucTodayBurn">—</div>
+        </div>
+        <div class="uc-summary-tile">
+          <div class="uc-summary-lbl">Household factor (self-learned)</div>
+          <div class="uc-summary-val tabular-nums" id="ucCorrection">—</div>
+        </div>
+      </div>
+
+      <div class="uc-conflict" id="ucDeliveryConflict" style="display: none;"></div>
+
+      <div class="uc-strip-wrap">
+        <div class="uc-strip" id="ucDayStrip" aria-label="Expected gas use per day"></div>
+        <div class="uc-legend">
+          <span><i class="uc-dot uc-lvl-off"></i>No cooking</span>
+          <span><i class="uc-dot uc-lvl-low"></i>Lighter</span>
+          <span><i class="uc-dot uc-lvl-normal"></i>Normal</span>
+          <span><i class="uc-dot uc-lvl-high"></i>Heavier</span>
+          <span><i class="uc-dot uc-lvl-peak"></i>Festival / peak</span>
+        </div>
+      </div>
+
+      <div class="uc-bottom-grid">
+        <div class="uc-panel">
+          <div class="uc-panel-title">Daily check-in · <span id="ucCheckinDateLbl" class="tabular-nums">Today</span></div>
+          <p class="uc-panel-sub">One tap tells the forecast how much you actually cooked. Click a past day in the strip to fill it in later.</p>
+          <div class="uc-checkin-group" id="ucCheckinGroup">
+            <button type="button" class="uc-checkin-btn" data-level="none">🚫 Didn't cook</button>
+            <button type="button" class="uc-checkin-btn" data-level="less">🥣 Less</button>
+            <button type="button" class="uc-checkin-btn" data-level="normal">🍛 Normal</button>
+            <button type="button" class="uc-checkin-btn" data-level="more">🍲 More</button>
+          </div>
+          <div class="uc-ranout-box">
+            <div>
+              <strong>Cylinder ran out?</strong>
+              <div class="uc-panel-sub">Tap this when you switch to the next cylinder. It is the most accurate signal the app gets, and it retrains your household factor.</div>
+            </div>
+            <button type="button" class="btn-secondary uc-btn uc-danger-btn" id="ucRanOutBtn">Cylinder ran out</button>
+          </div>
+        </div>
+
+        <div class="uc-panel">
+          <div class="uc-panel-title">Upcoming events affecting your gas</div>
+          <ul class="uc-event-list" id="ucEventList">
+            <li class="uc-empty">No festivals or events in the forecast window.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
     <!-- SECONDARY SECTION: REFILL CONSUMPTION TREND & WHAT-IF ML SIMULATOR -->
     <section class="secondary-grid">
@@ -1310,6 +1385,134 @@
   </div>
 
   <!-- Main JavaScript App Logic -->
+  <!-- MODAL: ADD USAGE EVENT -->
+  <div class="modal-backdrop" id="ucAddEventModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">Add Event to Usage Calendar</div>
+        <button type="button" class="action-btn-circle close-modal-btn modal-close-icon" aria-label="Close">✕</button>
+      </div>
+      <form id="ucAddEventForm">
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="ucEventType">What's happening?</label>
+            <select class="form-select" id="ucEventType">
+              <option value="guests">👥 Guests at home</option>
+              <option value="family_away">🧳 Family away / travelling</option>
+              <option value="occasion">🎉 Occasion / function at home</option>
+              <option value="eating_out">🍽️ Eating out / less cooking</option>
+              <option value="fasting">🌙 Fasting days</option>
+              <option value="custom">⚙️ Custom change</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ucEventTitle">Title (optional)</label>
+            <input type="text" class="form-input" id="ucEventTitle" placeholder="e.g. Cousins visiting, Trip to Mysore" maxlength="60">
+          </div>
+          <div class="uc-form-row">
+            <div class="form-field">
+              <label for="ucEventStart">From</label>
+              <input type="date" class="form-input" id="ucEventStart" required>
+            </div>
+            <div class="form-field">
+              <label for="ucEventEnd">To</label>
+              <input type="date" class="form-input" id="ucEventEnd" required>
+            </div>
+          </div>
+          <div class="form-field" id="ucPeopleField">
+            <label for="ucEventPeople" id="ucPeopleLbl">Number of guests</label>
+            <input type="number" class="form-input tabular-nums" id="ucEventPeople" min="1" max="30" value="2">
+            <div class="uc-hint" id="ucPeopleHint">Leave "people away" empty if the whole family is away.</div>
+          </div>
+          <div class="form-field" id="ucMultiplierField">
+            <label for="ucEventMultiplier">Gas use compared to a normal day <strong id="ucMultiplierVal" class="tabular-nums">1.5×</strong></label>
+            <input type="range" class="range-slider" id="ucEventMultiplier" min="0" max="3" step="0.05" value="1.5">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary close-modal-btn">Cancel</button>
+          <button type="submit" class="btn-primary modal-submit-btn">Add to Calendar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FESTIVALS & SCHOOL CALENDAR -->
+  <div class="modal-backdrop" id="ucFestivalsModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">Festivals &amp; School Holidays</div>
+        <button type="button" class="action-btn-circle close-modal-btn modal-close-icon" aria-label="Close">✕</button>
+      </div>
+      <form id="ucFestivalsForm">
+        <div class="modal-body">
+          <p class="uc-panel-sub" style="margin-top: 0;">Pick the festivals your household celebrates. Cooking usually goes up on these days, and the forecast will plan for it.</p>
+          <div class="uc-chip-grid" id="ucFestivalChips"></div>
+          <label class="toggle-switch-label" style="margin-top: 16px;">
+            <div>
+              <strong class="toggle-title">Use school vacation calendar</strong>
+              <div class="toggle-sub">Children at home on school days means lunch is cooked at home</div>
+            </div>
+            <input type="checkbox" id="ucSchoolToggle">
+          </label>
+          <div class="uc-hint">Festival dates are approximate (lunar calendars shift every year). Edit <code>backend/data/calendar_events.json</code> to match your region.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary close-modal-btn">Cancel</button>
+          <button type="submit" class="btn-primary modal-submit-btn">Save Preferences</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MANUAL GAS LEVEL CHECK -->
+  <div class="modal-backdrop" id="ucLevelCheckModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">Check Your Gas Level (No Sensor Needed)</div>
+        <button type="button" class="action-btn-circle close-modal-btn modal-close-icon" aria-label="Close">✕</button>
+      </div>
+      <form id="ucLevelCheckForm">
+        <div class="modal-body">
+          <div class="chart-toggle-group uc-method-tabs">
+            <button type="button" class="chart-tab-btn active" data-method="scale">⚖️ Bathroom scale</button>
+            <button type="button" class="chart-tab-btn" data-method="wet_cloth">💧 Wet-cloth test</button>
+          </div>
+          <div id="ucMethodScale" class="uc-method-pane">
+            <ol class="uc-steps">
+              <li>Close the regulator and disconnect the cylinder.</li>
+              <li>Stand it on a bathroom scale and read the weight.</li>
+              <li>Enter the full reading: tare <strong id="ucTareLbl" class="tabular-nums">15.3</strong> kg + gas.</li>
+            </ol>
+            <div class="form-field">
+              <label for="ucScaleValue">Scale reading (kg)</label>
+              <input type="number" step="0.05" min="10" max="60" class="form-input tabular-nums" id="ucScaleValue" placeholder="e.g. 24.6">
+            </div>
+          </div>
+          <div id="ucMethodCloth" class="uc-method-pane" style="display: none;">
+            <ol class="uc-steps">
+              <li>Wrap a wet cloth around the cylinder for a minute, then remove it.</li>
+              <li>The part with gas inside stays cold and dries slower. Find the line where the drying changes.</li>
+              <li>Pick the closest level below.</li>
+            </ol>
+            <div class="uc-chip-grid" id="ucClothLevels">
+              <button type="button" class="uc-chip" data-level="full">Full</button>
+              <button type="button" class="uc-chip" data-level="three_quarter">¾</button>
+              <button type="button" class="uc-chip active" data-level="half">½</button>
+              <button type="button" class="uc-chip" data-level="quarter">¼</button>
+              <button type="button" class="uc-chip" data-level="low">Almost empty</button>
+            </div>
+          </div>
+          <div class="uc-hint">The app compares this with its prediction and adjusts your household factor. A scale reading counts for more than the wet-cloth estimate.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary close-modal-btn">Cancel</button>
+          <button type="submit" class="btn-primary modal-submit-btn">Save Level</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/static/js/app.js"></script>
 </body>
 </html>
