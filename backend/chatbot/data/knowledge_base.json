@@ -1,0 +1,545 @@
+{
+  "_note": "Curated LPG knowledge base for the SmartLPG offline assistant. Indian-language answers should be reviewed by a native speaker. Add entries here to teach the bot new topics; it retrains automatically on server start.",
+  "entries": [
+    {
+      "id": "leak_check",
+      "keywords": ["soap water leak test", "check leak"],
+      "questions": {
+        "en": ["how do i check for a gas leak", "how to test the regulator for leakage", "is there a safe way to find a leak"],
+        "hi": ["गैस लीक कैसे जांचें", "gas leak kaise check kare"],
+        "kn": ["ಗ್ಯಾಸ್ ಸೋರಿಕೆ ಹೇಗೆ ಪರೀಕ್ಷಿಸುವುದು", "leak hege check maadodu"],
+        "ta": ["கேஸ் கசிவை எப்படி சோதிப்பது", "leak eppadi check panradhu"],
+        "te": ["గ్యాస్ లీక్ ఎలా తనిఖీ చేయాలి", "leak ela check cheyali"]
+      },
+      "answers": {
+        "en": "Apply soapy water on the valve, regulator and hose joints. Bubbles mean a leak. Never use a matchstick or lighter to check. If you find a leak, turn the regulator off, open windows and call the LPG emergency helpline 1906.",
+        "hi": "वाल्व, रेगुलेटर और पाइप के जोड़ों पर साबुन का पानी लगाएँ। बुलबुले आएँ तो लीक है। माचिस या लाइटर से कभी जाँच न करें। लीक मिले तो रेगुलेटर बंद करें, खिड़कियाँ खोलें और 1906 पर कॉल करें।",
+        "kn": "ವಾಲ್ವ್, ರೆಗ್ಯುಲೇಟರ್ ಮತ್ತು ಪೈಪ್ ಜೋಡಣೆಗಳ ಮೇಲೆ ಸೋಪಿನ ನೀರು ಹಚ್ಚಿ. ಗುಳ್ಳೆಗಳು ಬಂದರೆ ಸೋರಿಕೆ ಇದೆ. ಬೆಂಕಿಕಡ್ಡಿ ಅಥವಾ ಲೈಟರ್‌ನಿಂದ ಎಂದಿಗೂ ಪರೀಕ್ಷಿಸಬೇಡಿ. ಸೋರಿಕೆ ಇದ್ದರೆ ರೆಗ್ಯುಲೇಟರ್ ಆಫ್ ಮಾಡಿ, ಕಿಟಕಿ ತೆರೆಯಿರಿ ಮತ್ತು 1906 ಗೆ ಕರೆ ಮಾಡಿ.",
+        "ta": "வால்வ், ரெகுலேட்டர் மற்றும் குழாய் இணைப்புகளில் சோப்பு நீர் தடவுங்கள். குமிழிகள் வந்தால் கசிவு உள்ளது. தீப்பெட்டி அல்லது லைட்டரால் ஒருபோதும் சோதிக்க வேண்டாம். கசிவு இருந்தால் ரெகுலேட்டரை அணைத்து, ஜன்னல்களைத் திறந்து 1906 ஐ அழையுங்கள்.",
+        "te": "వాల్వ్, రెగ్యులేటర్ మరియు పైపు జాయింట్లపై సబ్బు నీరు రాయండి. బుడగలు వస్తే లీక్ ఉంది. అగ్గిపుల్ల లేదా లైటర్‌తో ఎప్పుడూ పరీక్షించవద్దు. లీక్ ఉంటే రెగ్యులేటర్ ఆఫ్ చేసి, కిటికీలు తెరిచి 1906 కి కాల్ చేయండి."
+      }
+    },
+    {
+      "id": "regulator_safety",
+      "keywords": ["regulator off at night", "regulator knob"],
+      "questions": {
+        "en": ["should i switch off the regulator at night", "how to use the regulator safely", "regulator knob position"],
+        "hi": ["क्या रात को रेगुलेटर बंद करना चाहिए", "regulator raat ko band kare kya"],
+        "kn": ["ರಾತ್ರಿ ರೆಗ್ಯುಲೇಟರ್ ಆಫ್ ಮಾಡಬೇಕೆ", "regulator raatri off maadbeka"],
+        "ta": ["இரவில் ரெகுலேட்டரை அணைக்க வேண்டுமா", "regulator raathiri off pannanuma"],
+        "te": ["రాత్రి రెగ్యులేటర్ ఆఫ్ చేయాలా", "regulator raatri off cheyala"]
+      },
+      "answers": {
+        "en": "Yes. Turn the regulator knob off after cooking, at night and whenever you leave home. Keep burner knobs off too, and never leave a lit stove unattended.",
+        "hi": "हाँ। खाना बनाने के बाद, रात को और घर से बाहर जाते समय रेगुलेटर बंद करें। बर्नर के नॉब भी बंद रखें और जलते चूल्हे को कभी अकेला न छोड़ें।",
+        "kn": "ಹೌದು. ಅಡುಗೆ ನಂತರ, ರಾತ್ರಿ ಮತ್ತು ಮನೆಯಿಂದ ಹೊರಗೆ ಹೋಗುವಾಗ ರೆಗ್ಯುಲೇಟರ್ ಆಫ್ ಮಾಡಿ. ಬರ್ನರ್ ನಾಬ್‌ಗಳನ್ನೂ ಆಫ್ ಇಡಿ ಮತ್ತು ಉರಿಯುತ್ತಿರುವ ಒಲೆಯನ್ನು ಒಂಟಿಯಾಗಿ ಬಿಡಬೇಡಿ.",
+        "ta": "ஆம். சமைத்த பிறகு, இரவில் மற்றும் வீட்டை விட்டு வெளியே செல்லும்போது ரெகுலேட்டரை அணையுங்கள். பர்னர் குமிழ்களையும் அணைத்து வையுங்கள், எரியும் அடுப்பை கவனிக்காமல் விடாதீர்கள்.",
+        "te": "అవును. వంట తర్వాత, రాత్రి మరియు ఇంటి నుండి బయటకు వెళ్ళేటప్పుడు రెగ్యులేటర్ ఆఫ్ చేయండి. బర్నర్ నాబ్‌లు కూడా ఆఫ్ ఉంచండి, వెలుగుతున్న స్టవ్‌ను ఒంటరిగా వదలకండి."
+      }
+    },
+    {
+      "id": "hose_replacement",
+      "keywords": ["rubber tube", "suraksha hose", "pipe crack"],
+      "questions": {
+        "en": ["when should i replace the rubber tube", "how often to change the gas pipe", "what is suraksha hose"],
+        "hi": ["गैस पाइप कब बदलना चाहिए", "rubber pipe kab badle"],
+        "kn": ["ಗ್ಯಾಸ್ ಪೈಪ್ ಯಾವಾಗ ಬದಲಾಯಿಸಬೇಕು", "pipe yaavaga change maadbeku"],
+        "ta": ["கேஸ் குழாயை எப்போது மாற்ற வேண்டும்", "pipe eppo maathanum"],
+        "te": ["గ్యాస్ పైపు ఎప్పుడు మార్చాలి", "pipe eppudu marchali"]
+      },
+      "answers": {
+        "en": "Replace an ordinary rubber tube about every 2 years, or immediately if it is cracked, hard or swollen. The steel-braided 'Suraksha' hose from your distributor lasts longer (about 5 years) and resists rats and heat. Buy only ISI-marked hoses.",
+        "hi": "साधारण रबर पाइप लगभग हर 2 साल में बदलें, या दरार, सख्ती या सूजन दिखे तो तुरंत बदलें। डिस्ट्रीब्यूटर का स्टील-ब्रेडेड 'सुरक्षा' पाइप लगभग 5 साल चलता है। केवल ISI मार्क वाला पाइप लें।",
+        "kn": "ಸಾಮಾನ್ಯ ರಬ್ಬರ್ ಪೈಪ್ ಅನ್ನು ಸುಮಾರು 2 ವರ್ಷಕ್ಕೊಮ್ಮೆ ಅಥವಾ ಬಿರುಕು ಕಂಡರೆ ತಕ್ಷಣ ಬದಲಾಯಿಸಿ. ವಿತರಕರ ಸ್ಟೀಲ್ ಬ್ರೇಡೆಡ್ 'ಸುರಕ್ಷಾ' ಹೋಸ್ ಸುಮಾರು 5 ವರ್ಷ ಬಾಳುತ್ತದೆ. ISI ಗುರುತು ಇರುವುದನ್ನೇ ಖರೀದಿಸಿ.",
+        "ta": "சாதாரண ரப்பர் குழாயை சுமார் 2 ஆண்டுகளுக்கு ஒருமுறை அல்லது விரிசல் தெரிந்தால் உடனே மாற்றுங்கள். விநியோகஸ்தரின் ஸ்டீல் பின்னல் 'சுரக்ஷா' குழாய் சுமார் 5 ஆண்டுகள் நீடிக்கும். ISI முத்திரை உள்ளதை மட்டும் வாங்குங்கள்.",
+        "te": "సాధారణ రబ్బరు పైపును సుమారు 2 సంవత్సరాలకు ఒకసారి లేదా పగుళ్లు కనిపిస్తే వెంటనే మార్చండి. డిస్ట్రిబ్యూటర్ ఇచ్చే స్టీల్ బ్రెయిడెడ్ 'సురక్ష' హోస్ సుమారు 5 సంవత్సరాలు పనిచేస్తుంది. ISI గుర్తు ఉన్నవే కొనండి."
+      }
+    },
+    {
+      "id": "storage",
+      "keywords": ["keep cylinder", "store cylinder upright"],
+      "questions": {
+        "en": ["where should i keep the cylinder", "can i lay the cylinder down", "how to store lpg cylinder safely"],
+        "hi": ["सिलेंडर कहाँ रखना चाहिए", "cylinder ko leta ke rakh sakte hai kya"],
+        "kn": ["ಸಿಲಿಂಡರ್ ಎಲ್ಲಿ ಇಡಬೇಕು", "cylinder malagisi idabahuda"],
+        "ta": ["சிலிண்டரை எங்கே வைக்க வேண்டும்", "cylinder padukka vaikkalaama"],
+        "te": ["సిలిండర్ ఎక్కడ ఉంచాలి", "cylinder paduko pettocha"]
+      },
+      "answers": {
+        "en": "Keep the cylinder upright on a flat floor in a well-ventilated spot, away from the stove flame, heaters and electrical switches. Never lay it on its side or keep it inside a closed cabinet.",
+        "hi": "सिलेंडर को समतल फर्श पर सीधा, हवादार जगह पर रखें, चूल्हे की लौ, हीटर और बिजली के स्विच से दूर। इसे कभी लिटाकर या बंद अलमारी में न रखें।",
+        "kn": "ಸಿಲಿಂಡರ್ ಅನ್ನು ಗಾಳಿಯಾಡುವ ಜಾಗದಲ್ಲಿ ಸಮತಟ್ಟಾದ ನೆಲದ ಮೇಲೆ ನೇರವಾಗಿ ಇಡಿ, ಒಲೆಯ ಜ್ವಾಲೆ, ಹೀಟರ್ ಮತ್ತು ವಿದ್ಯುತ್ ಸ್ವಿಚ್‌ಗಳಿಂದ ದೂರ. ಅದನ್ನು ಮಲಗಿಸಬೇಡಿ ಅಥವಾ ಮುಚ್ಚಿದ ಕಪಾಟಿನಲ್ಲಿ ಇಡಬೇಡಿ.",
+        "ta": "சிலிண்டரை காற்றோட்டமான இடத்தில் சமதளத் தரையில் நேராக வையுங்கள், அடுப்பு தீ, ஹீட்டர், மின் சுவிட்சுகளிலிருந்து தள்ளி. அதைப் படுக்க வைக்கவோ மூடிய அலமாரியில் வைக்கவோ கூடாது.",
+        "te": "సిలిండర్‌ను గాలి వచ్చే చోట సమతల నేలపై నిటారుగా ఉంచండి, స్టవ్ మంట, హీటర్లు, విద్యుత్ స్విచ్‌లకు దూరంగా. దాన్ని పడుకోబెట్టవద్దు లేదా మూసిన అల్మారాలో పెట్టవద్దు."
+      }
+    },
+    {
+      "id": "fire_at_cylinder",
+      "keywords": ["cylinder fire", "flame at valve"],
+      "questions": {
+        "en": ["what if the cylinder catches fire", "fire near the regulator", "flame coming from the valve"],
+        "hi": ["सिलेंडर में आग लग जाए तो क्या करें", "cylinder me aag lag gayi"],
+        "kn": ["ಸಿಲಿಂಡರ್‌ಗೆ ಬೆಂಕಿ ಹತ್ತಿದರೆ ಏನು ಮಾಡಬೇಕು", "cylinder ge benki"],
+        "ta": ["சிலிண்டரில் தீப்பிடித்தால் என்ன செய்வது", "cylinder la thee"],
+        "te": ["సిలిండర్‌కు మంట అంటుకుంటే ఏమి చేయాలి", "cylinder ki manta"]
+      },
+      "answers": {
+        "en": "Stay calm. If it is safe, cover the flame with a thick wet cloth or sack to smother it and turn the regulator off. Move people away, do not throw water directly on burning gas, and call Fire 101 and the LPG emergency helpline 1906.",
+        "hi": "घबराएँ नहीं। सुरक्षित हो तो मोटे गीले कपड़े या बोरी से लौ को ढक दें और रेगुलेटर बंद करें। लोगों को दूर करें, जलती गैस पर सीधे पानी न डालें और फायर 101 व LPG इमरजेंसी 1906 पर कॉल करें।",
+        "kn": "ಗಾಬರಿಯಾಗಬೇಡಿ. ಸುರಕ್ಷಿತವಾಗಿದ್ದರೆ ದಪ್ಪ ಒದ್ದೆ ಬಟ್ಟೆ ಅಥವಾ ಗೋಣಿಚೀಲದಿಂದ ಜ್ವಾಲೆಯನ್ನು ಮುಚ್ಚಿ ರೆಗ್ಯುಲೇಟರ್ ಆಫ್ ಮಾಡಿ. ಜನರನ್ನು ದೂರ ಸರಿಸಿ, ಉರಿಯುವ ಗ್ಯಾಸ್ ಮೇಲೆ ನೇರ ನೀರು ಹಾಕಬೇಡಿ, ಅಗ್ನಿಶಾಮಕ 101 ಮತ್ತು LPG ತುರ್ತು 1906 ಗೆ ಕರೆ ಮಾಡಿ.",
+        "ta": "பதற வேண்டாம். பாதுகாப்பாக இருந்தால் தடிமனான ஈரத் துணி அல்லது சாக்கால் தீயை மூடி ரெகுலேட்டரை அணையுங்கள். மக்களை தள்ளி வையுங்கள், எரியும் கேஸ் மீது நேரடியாக நீர் ஊற்ற வேண்டாம், தீயணைப்பு 101 மற்றும் LPG அவசர எண் 1906 ஐ அழையுங்கள்.",
+        "te": "కంగారు పడకండి. సురక్షితమైతే మందపాటి తడి గుడ్డ లేదా గోనెసంచితో మంటను కప్పి రెగ్యులేటర్ ఆఫ్ చేయండి. ప్రజలను దూరం చేయండి, మండుతున్న గ్యాస్‌పై నేరుగా నీళ్లు పోయవద్దు, ఫైర్ 101 మరియు LPG అత్యవసర 1906 కి కాల్ చేయండి."
+      }
+    },
+    {
+      "id": "test_code_info",
+      "keywords": ["A B C D code", "statutory testing", "cylinder ring code"],
+      "questions": {
+        "en": ["what is the letter and number written on the cylinder", "how to read the test due code", "cylinder testing code meaning"],
+        "hi": ["सिलेंडर पर लिखे अक्षर और नंबर का मतलब", "cylinder pe A 26 ka matlab"],
+        "kn": ["ಸಿಲಿಂಡರ್ ಮೇಲೆ ಬರೆದಿರುವ ಅಕ್ಷರದ ಅರ್ಥ", "cylinder mele code arta"],
+        "ta": ["சிலிண்டரில் எழுதப்பட்ட எழுத்தின் பொருள்", "cylinder code artham"],
+        "te": ["సిలిండర్ మీద రాసిన అక్షరం అర్థం", "cylinder code ardham"]
+      },
+      "answers": {
+        "en": "On one of the three metal strips around the cylinder's neck you'll find a code like B-27. The letter is the quarter (A = Jan–Mar, B = Apr–Jun, C = Jul–Sep, D = Oct–Dec) and the number is the year (27 = 2027). It is the due date for the cylinder's mandatory safety test. Send me the code and I'll check it.",
+        "hi": "सिलेंडर की गर्दन के चारों ओर की धातु की पट्टियों में से एक पर B-27 जैसा कोड होता है। अक्षर तिमाही बताता है (A = जन–मार्च, B = अप्रैल–जून, C = जुलाई–सितं, D = अक्टू–दिसं) और अंक वर्ष (27 = 2027)। यह अनिवार्य सुरक्षा परीक्षण की नियत तारीख है। मुझे कोड भेजें, मैं जाँच दूँगा।",
+        "kn": "ಸಿಲಿಂಡರ್ ಕುತ್ತಿಗೆಯ ಸುತ್ತಲಿನ ಲೋಹದ ಪಟ್ಟಿಗಳಲ್ಲಿ ಒಂದರ ಮೇಲೆ B-27 ನಂತಹ ಕೋಡ್ ಇರುತ್ತದೆ. ಅಕ್ಷರ ತ್ರೈಮಾಸಿಕ (A = ಜನ–ಮಾರ್ಚ್, B = ಏಪ್ರಿಲ್–ಜೂನ್, C = ಜುಲೈ–ಸೆಪ್ಟೆಂಬರ್, D = ಅಕ್ಟೋ–ಡಿಸೆಂ) ಮತ್ತು ಸಂಖ್ಯೆ ವರ್ಷ (27 = 2027). ಇದು ಕಡ್ಡಾಯ ಸುರಕ್ಷತಾ ಪರೀಕ್ಷೆಯ ದಿನಾಂಕ. ಕೋಡ್ ಕಳುಹಿಸಿ, ನಾನು ಪರಿಶೀಲಿಸುತ್ತೇನೆ.",
+        "ta": "சிலிண்டரின் கழுத்தைச் சுற்றியுள்ள உலோகப் பட்டைகளில் ஒன்றில் B-27 போன்ற குறியீடு இருக்கும். எழுத்து காலாண்டு (A = ஜன–மார், B = ஏப்–ஜூன், C = ஜூலை–செப், D = அக்–டிச) மற்றும் எண் ஆண்டு (27 = 2027). இது கட்டாய பாதுகாப்பு சோதனையின் தேதி. குறியீட்டை அனுப்புங்கள், நான் சரிபார்க்கிறேன்.",
+        "te": "సిలిండర్ మెడ చుట్టూ ఉన్న లోహపు పట్టీలలో ఒకదానిపై B-27 వంటి కోడ్ ఉంటుంది. అక్షరం త్రైమాసికం (A = జన–మార్చి, B = ఏప్రి–జూన్, C = జూలై–సెప్టెం, D = అక్టో–డిసెం), సంఖ్య సంవత్సరం (27 = 2027). ఇది తప్పనిసరి భద్రతా పరీక్ష తేదీ. కోడ్ పంపండి, నేను చెక్ చేస్తాను."
+      }
+    },
+    {
+      "id": "weight_info",
+      "keywords": ["tare weight", "gross weight", "underweight cylinder"],
+      "questions": {
+        "en": ["how do i know the cylinder has full gas", "what is tare weight", "can i ask the delivery person to weigh the cylinder"],
+        "hi": ["टेयर वेट क्या होता है", "delivery wale se wajan karwa sakte hai"],
+        "kn": ["ಟೇರ್ ತೂಕ ಎಂದರೇನು", "delivery avarige tooka maadisabahuda"],
+        "ta": ["டேர் எடை என்றால் என்ன", "delivery aal kitta edai paakka sollalaama"],
+        "te": ["టేర్ బరువు అంటే ఏమిటి", "delivery vaadini baruvu chupinchamanacha"]
+      },
+      "answers": {
+        "en": "The empty cylinder weight (tare, 'TW') is stamped on the cylinder's neck. A full 14.2 kg domestic cylinder should weigh tare + 14.2 kg. You can ask the delivery person to weigh it in front of you before accepting. A shortfall of about 150 g is commonly cited as the allowed tolerance. Send me the tare and the measured weight and I'll check it.",
+        "hi": "खाली सिलेंडर का वजन (टेयर, 'TW') सिलेंडर की गर्दन पर लिखा होता है। भरा हुआ 14.2 किलो सिलेंडर टेयर + 14.2 किलो होना चाहिए। लेने से पहले डिलीवरी वाले से सामने वजन करवाएँ। लगभग 150 ग्राम की कमी को आमतौर पर अनुमत सीमा बताया जाता है। मुझे टेयर और मापा गया वजन भेजें।",
+        "kn": "ಖಾಲಿ ಸಿಲಿಂಡರ್ ತೂಕ (ಟೇರ್, 'TW') ಕುತ್ತಿಗೆಯ ಮೇಲೆ ಮುದ್ರಿತವಾಗಿರುತ್ತದೆ. ತುಂಬಿದ 14.2 ಕೆಜಿ ಸಿಲಿಂಡರ್ ಟೇರ್ + 14.2 ಕೆಜಿ ಇರಬೇಕು. ಸ್ವೀಕರಿಸುವ ಮೊದಲು ಡೆಲಿವರಿ ವ್ಯಕ್ತಿಗೆ ಎದುರಲ್ಲೇ ತೂಕ ಮಾಡಲು ಹೇಳಿ. ಸುಮಾರು 150 ಗ್ರಾಂ ಕೊರತೆಯನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ಅನುಮತಿ ಮಿತಿ ಎನ್ನಲಾಗುತ್ತದೆ.",
+        "ta": "காலி சிலிண்டர் எடை (டேர், 'TW') சிலிண்டரின் கழுத்தில் பதிக்கப்பட்டிருக்கும். நிரம்பிய 14.2 கிலோ சிலிண்டர் டேர் + 14.2 கிலோ இருக்க வேண்டும். ஏற்றுக்கொள்ளும் முன் டெலிவரி நபரிடம் உங்கள் முன் எடை போடச் சொல்லுங்கள். சுமார் 150 கிராம் குறைவு பொதுவாக அனுமதிக்கப்பட்ட வரம்பாகக் கூறப்படுகிறது.",
+        "te": "ఖాళీ సిలిండర్ బరువు (టేర్, 'TW') సిలిండర్ మెడపై ముద్రించబడి ఉంటుంది. నిండిన 14.2 కిలోల సిలిండర్ టేర్ + 14.2 కిలోలు ఉండాలి. తీసుకునే ముందు డెలివరీ వ్యక్తిని మీ ముందే బరువు చూపించమనండి. సుమారు 150 గ్రాముల తగ్గుదలను సాధారణంగా అనుమతించిన పరిమితిగా చెబుతారు."
+      }
+    },
+    {
+      "id": "dac_info",
+      "keywords": ["what is dac", "delivery authentication"],
+      "questions": {
+        "en": ["what is dac", "why do i need a delivery code", "who should i give the dac to"],
+        "hi": ["डीएसी क्या होता है", "dac kya hota hai"],
+        "kn": ["ಡಿಎಸಿ ಎಂದರೇನು", "dac andre enu"],
+        "ta": ["டிஏசி என்றால் என்ன", "dac na enna"],
+        "te": ["డిఏసి అంటే ఏమిటి", "dac ante enti"]
+      },
+      "answers": {
+        "en": "DAC is the Delivery Authentication Code sent to your registered mobile when you book. Share it only with the delivery person, and only after you receive the cylinder. It proves the cylinder reached the right household. Never share it on a phone call.",
+        "hi": "DAC यानी डिलीवरी ऑथेंटिकेशन कोड, जो बुकिंग पर आपके रजिस्टर्ड मोबाइल पर आता है। इसे सिलेंडर मिलने के बाद ही केवल डिलीवरी वाले को बताएँ। फोन कॉल पर कभी न बताएँ।",
+        "kn": "DAC ಅಂದರೆ ಡೆಲಿವರಿ ಆಥೆಂಟಿಕೇಶನ್ ಕೋಡ್, ಬುಕಿಂಗ್ ಮಾಡಿದಾಗ ನಿಮ್ಮ ನೋಂದಾಯಿತ ಮೊಬೈಲ್‌ಗೆ ಬರುತ್ತದೆ. ಸಿಲಿಂಡರ್ ಸಿಕ್ಕ ನಂತರವೇ ಡೆಲಿವರಿ ವ್ಯಕ್ತಿಗೆ ಮಾತ್ರ ಹೇಳಿ. ಫೋನ್ ಕರೆಯಲ್ಲಿ ಎಂದಿಗೂ ಹೇಳಬೇಡಿ.",
+        "ta": "DAC என்பது டெலிவரி அங்கீகாரக் குறியீடு, புக் செய்யும்போது உங்கள் பதிவு மொபைலுக்கு வரும். சிலிண்டர் கிடைத்த பிறகு மட்டுமே டெலிவரி நபரிடம் சொல்லுங்கள். தொலைபேசி அழைப்பில் ஒருபோதும் பகிர வேண்டாம்.",
+        "te": "DAC అంటే డెలివరీ ఆథెంటికేషన్ కోడ్, బుకింగ్ చేసినప్పుడు మీ రిజిస్టర్డ్ మొబైల్‌కు వస్తుంది. సిలిండర్ అందిన తర్వాతే డెలివరీ వ్యక్తికి మాత్రమే చెప్పండి. ఫోన్ కాల్‌లో ఎప్పుడూ చెప్పవద్దు."
+      }
+    },
+    {
+      "id": "subsidy",
+      "keywords": ["pahal", "dbtl", "subsidy not received", "mylpg"],
+      "questions": {
+        "en": ["how do i check my lpg subsidy", "subsidy not credited", "what is pahal dbtl", "where does the subsidy go"],
+        "hi": ["गैस सब्सिडी कैसे चेक करें", "subsidy nahi aayi", "subsidy kahan aati hai"],
+        "kn": ["ಗ್ಯಾಸ್ ಸಬ್ಸಿಡಿ ಹೇಗೆ ಪರಿಶೀಲಿಸುವುದು", "subsidy banda illa"],
+        "ta": ["கேஸ் மானியம் எப்படி சரிபார்ப்பது", "subsidy varala"],
+        "te": ["గ్యాస్ సబ్సిడీ ఎలా చెక్ చేయాలి", "subsidy raledu"]
+      },
+      "answers": {
+        "en": "Under PAHAL (DBTL), any LPG subsidy you are eligible for is paid into your bank account linked with Aadhaar. You can check the transfer history on the government portal mylpg.in or your oil company's website/app using your LPG ID. If it's missing, check that eKYC and bank-Aadhaar seeding are done, then contact your distributor.",
+        "hi": "PAHAL (DBTL) योजना में आपकी पात्र सब्सिडी आधार से जुड़े बैंक खाते में आती है। mylpg.in या अपनी तेल कंपनी की वेबसाइट/ऐप पर LPG ID से जाँच करें। न आए तो eKYC और बैंक-आधार लिंक जाँचें, फिर डिस्ट्रीब्यूटर से संपर्क करें।",
+        "kn": "PAHAL (DBTL) ಯೋಜನೆಯಲ್ಲಿ ನಿಮಗೆ ಅರ್ಹವಾದ ಸಬ್ಸಿಡಿ ಆಧಾರ್ ಜೋಡಿತ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಬರುತ್ತದೆ. mylpg.in ಅಥವಾ ನಿಮ್ಮ ತೈಲ ಕಂಪನಿಯ ವೆಬ್‌ಸೈಟ್/ಆ್ಯಪ್‌ನಲ್ಲಿ LPG ID ಬಳಸಿ ಪರಿಶೀಲಿಸಿ. ಬರದಿದ್ದರೆ eKYC ಮತ್ತು ಬ್ಯಾಂಕ್-ಆಧಾರ್ ಜೋಡಣೆ ಪರಿಶೀಲಿಸಿ, ನಂತರ ವಿತರಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+        "ta": "PAHAL (DBTL) திட்டத்தில் உங்களுக்கு தகுதியான மானியம் ஆதாருடன் இணைக்கப்பட்ட வங்கிக் கணக்கில் வரும். mylpg.in அல்லது உங்கள் எண்ணெய் நிறுவன இணையதளம்/ஆப்பில் LPG ID மூலம் சரிபாருங்கள். வரவில்லை என்றால் eKYC மற்றும் வங்கி-ஆதார் இணைப்பைச் சரிபார்த்து விநியோகஸ்தரை அணுகுங்கள்.",
+        "te": "PAHAL (DBTL) పథకంలో మీకు అర్హమైన సబ్సిడీ ఆధార్‌తో లింక్ అయిన బ్యాంక్ ఖాతాలో జమ అవుతుంది. mylpg.in లేదా మీ ఆయిల్ కంపెనీ వెబ్‌సైట్/యాప్‌లో LPG ID తో చెక్ చేయండి. రాకపోతే eKYC మరియు బ్యాంక్-ఆధార్ లింక్ చెక్ చేసి, డిస్ట్రిబ్యూటర్‌ను సంప్రదించండి."
+      }
+    },
+    {
+      "id": "ekyc",
+      "keywords": ["aadhaar authentication", "kyc update"],
+      "questions": {
+        "en": ["how to do ekyc for lpg", "is aadhaar ekyc mandatory for gas", "update kyc for my connection"],
+        "hi": ["गैस का ईकेवाईसी कैसे करें", "gas ekyc kaise kare"],
+        "kn": ["ಗ್ಯಾಸ್ ಇಕೆವೈಸಿ ಹೇಗೆ ಮಾಡುವುದು", "gas ekyc hege"],
+        "ta": ["கேஸ் இகேஒய்சி எப்படி செய்வது", "gas ekyc eppadi"],
+        "te": ["గ్యాస్ ఈకేవైసీ ఎలా చేయాలి", "gas ekyc ela"]
+      },
+      "answers": {
+        "en": "eKYC links your LPG connection to your Aadhaar. You can usually complete it at your distributor's office with biometric verification, through your oil company's app, or when the delivery person carries a verification device. Carry your Aadhaar and consumer number.",
+        "hi": "eKYC आपके गैस कनेक्शन को आधार से जोड़ता है। आप इसे डिस्ट्रीब्यूटर के कार्यालय में बायोमेट्रिक से, तेल कंपनी के ऐप से, या डिलीवरी के समय करा सकते हैं। आधार और कंज्यूमर नंबर साथ रखें।",
+        "kn": "eKYC ನಿಮ್ಮ ಗ್ಯಾಸ್ ಸಂಪರ್ಕವನ್ನು ಆಧಾರ್‌ಗೆ ಜೋಡಿಸುತ್ತದೆ. ವಿತರಕರ ಕಚೇರಿಯಲ್ಲಿ ಬಯೋಮೆಟ್ರಿಕ್ ಮೂಲಕ, ತೈಲ ಕಂಪನಿಯ ಆ್ಯಪ್ ಮೂಲಕ ಅಥವಾ ಡೆಲಿವರಿ ಸಮಯದಲ್ಲಿ ಮಾಡಿಸಬಹುದು. ಆಧಾರ್ ಮತ್ತು ಗ್ರಾಹಕ ಸಂಖ್ಯೆ ಜೊತೆಗಿಡಿ.",
+        "ta": "eKYC உங்கள் கேஸ் இணைப்பை ஆதாருடன் இணைக்கிறது. விநியோகஸ்தர் அலுவலகத்தில் பயோமெட்ரிக் மூலம், எண்ணெய் நிறுவன ஆப் மூலம் அல்லது டெலிவரி நேரத்தில் செய்யலாம். ஆதார் மற்றும் நுகர்வோர் எண்ணை வைத்திருங்கள்.",
+        "te": "eKYC మీ గ్యాస్ కనెక్షన్‌ను ఆధార్‌తో లింక్ చేస్తుంది. డిస్ట్రిబ్యూటర్ కార్యాలయంలో బయోమెట్రిక్ ద్వారా, ఆయిల్ కంపెనీ యాప్ ద్వారా లేదా డెలివరీ సమయంలో చేయించుకోవచ్చు. ఆధార్ మరియు కన్స్యూమర్ నంబర్ దగ్గర ఉంచుకోండి."
+      }
+    },
+    {
+      "id": "new_connection",
+      "keywords": ["new gas connection", "apply connection", "documents needed"],
+      "questions": {
+        "en": ["how to get a new lpg connection", "documents for new gas connection", "apply for gas connection"],
+        "hi": ["नया गैस कनेक्शन कैसे लें", "naya gas connection kaise le"],
+        "kn": ["ಹೊಸ ಗ್ಯಾಸ್ ಸಂಪರ್ಕ ಹೇಗೆ ಪಡೆಯುವುದು", "hosa gas connection hege"],
+        "ta": ["புதிய கேஸ் இணைப்பு எப்படி பெறுவது", "pudhu gas connection eppadi"],
+        "te": ["కొత్త గ్యాస్ కనెక్షన్ ఎలా పొందాలి", "kotha gas connection ela"]
+      },
+      "answers": {
+        "en": "Apply online on your chosen oil company's website/app or visit a nearby distributor with proof of identity (e.g. Aadhaar), proof of address and a photo. You'll pay a security deposit for the cylinder and regulator. Use the locator below to find a distributor near you.",
+        "hi": "तेल कंपनी की वेबसाइट/ऐप पर ऑनलाइन आवेदन करें या पहचान पत्र (जैसे आधार), पते का प्रमाण और फोटो लेकर नज़दीकी डिस्ट्रीब्यूटर के पास जाएँ। सिलेंडर और रेगुलेटर का सिक्योरिटी डिपॉज़िट देना होता है।",
+        "kn": "ತೈಲ ಕಂಪನಿಯ ವೆಬ್‌ಸೈಟ್/ಆ್ಯಪ್‌ನಲ್ಲಿ ಆನ್‌ಲೈನ್ ಅರ್ಜಿ ಹಾಕಿ ಅಥವಾ ಗುರುತಿನ ಪುರಾವೆ (ಆಧಾರ್), ವಿಳಾಸ ಪುರಾವೆ ಮತ್ತು ಫೋಟೋ ತೆಗೆದುಕೊಂಡು ಹತ್ತಿರದ ವಿತರಕರ ಬಳಿ ಹೋಗಿ. ಸಿಲಿಂಡರ್ ಮತ್ತು ರೆಗ್ಯುಲೇಟರ್‌ಗೆ ಭದ್ರತಾ ಠೇವಣಿ ಕಟ್ಟಬೇಕು.",
+        "ta": "எண்ணெய் நிறுவன இணையதளம்/ஆப்பில் ஆன்லைனில் விண்ணப்பிக்கவும் அல்லது அடையாளச் சான்று (ஆதார்), முகவரிச் சான்று, புகைப்படத்துடன் அருகிலுள்ள விநியோகஸ்தரிடம் செல்லுங்கள். சிலிண்டர் மற்றும் ரெகுலேட்டருக்கு வைப்புத்தொகை செலுத்த வேண்டும்.",
+        "te": "ఆయిల్ కంపెనీ వెబ్‌సైట్/యాప్‌లో ఆన్‌లైన్‌లో దరఖాస్తు చేయండి లేదా గుర్తింపు రుజువు (ఆధార్), చిరునామా రుజువు, ఫోటోతో దగ్గరలోని డిస్ట్రిబ్యూటర్ వద్దకు వెళ్ళండి. సిలిండర్ మరియు రెగ్యులేటర్‌కు సెక్యూరిటీ డిపాజిట్ చెల్లించాలి."
+      }
+    },
+    {
+      "id": "pmuy",
+      "keywords": ["ujjwala", "free gas connection", "bpl connection"],
+      "questions": {
+        "en": ["what is ujjwala yojana", "free lpg connection for poor families", "pmuy eligibility"],
+        "hi": ["उज्ज्वला योजना क्या है", "ujjwala yojana kya hai", "free gas connection"],
+        "kn": ["ಉಜ್ವಲಾ ಯೋಜನೆ ಎಂದರೇನು", "ujjwala yojane"],
+        "ta": ["உஜ்வாலா திட்டம் என்றால் என்ன", "ujjwala thittam"],
+        "te": ["ఉజ్వల యోజన అంటే ఏమిటి", "ujjwala yojana"]
+      },
+      "answers": {
+        "en": "Pradhan Mantri Ujjwala Yojana (PMUY) gives deposit-free LPG connections to adult women from eligible low-income households. Details and the application are on pmuy.gov.in, or ask any LPG distributor.",
+        "hi": "प्रधानमंत्री उज्ज्वला योजना (PMUY) पात्र गरीब परिवारों की वयस्क महिलाओं को बिना डिपॉज़िट गैस कनेक्शन देती है। जानकारी और आवेदन pmuy.gov.in पर या किसी भी गैस डिस्ट्रीब्यूटर के पास।",
+        "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಉಜ್ವಲಾ ಯೋಜನೆ (PMUY) ಅರ್ಹ ಬಡ ಕುಟುಂಬಗಳ ವಯಸ್ಕ ಮಹಿಳೆಯರಿಗೆ ಠೇವಣಿ ರಹಿತ ಗ್ಯಾಸ್ ಸಂಪರ್ಕ ನೀಡುತ್ತದೆ. ವಿವರ ಮತ್ತು ಅರ್ಜಿ pmuy.gov.in ನಲ್ಲಿ ಅಥವಾ ಯಾವುದೇ ವಿತರಕರ ಬಳಿ.",
+        "ta": "பிரதம மந்திரி உஜ்வாலா திட்டம் (PMUY) தகுதியான ஏழைக் குடும்பங்களின் வயதுவந்த பெண்களுக்கு வைப்புத்தொகையில்லா கேஸ் இணைப்பு வழங்குகிறது. விவரங்கள் pmuy.gov.in இல் அல்லது எந்த விநியோகஸ்தரிடமும்.",
+        "te": "ప్రధాన మంత్రి ఉజ్వల యోజన (PMUY) అర్హత ఉన్న పేద కుటుంబాల వయోజన మహిళలకు డిపాజిట్ లేని గ్యాస్ కనెక్షన్ ఇస్తుంది. వివరాలు pmuy.gov.in లో లేదా ఏ డిస్ట్రిబ్యూటర్ వద్దైనా."
+      }
+    },
+    {
+      "id": "transfer_connection",
+      "keywords": ["shifting house", "transfer voucher", "termination voucher", "moving city"],
+      "questions": {
+        "en": ["i am shifting to a new house", "how to transfer my gas connection", "moving to another city what about my cylinder"],
+        "hi": ["घर बदल रहे हैं गैस कनेक्शन का क्या करें", "gas connection transfer kaise kare"],
+        "kn": ["ಮನೆ ಬದಲಾಯಿಸುತ್ತಿದ್ದೇವೆ ಗ್ಯಾಸ್ ಸಂಪರ್ಕ ಏನು ಮಾಡಬೇಕು", "connection transfer hege"],
+        "ta": ["வீடு மாறுகிறோம் கேஸ் இணைப்பை என்ன செய்வது", "connection transfer eppadi"],
+        "te": ["ఇల్లు మారుతున్నాము గ్యాస్ కనెక్షన్ ఏమి చేయాలి", "connection transfer ela"]
+      },
+      "answers": {
+        "en": "Tell your current distributor you are moving. Within the same area they can transfer the connection. For a different town they'll give you a voucher (and refund of the cylinder deposit on return), which you take to a distributor at the new address to restart the connection.",
+        "hi": "अपने मौजूदा डिस्ट्रीब्यूटर को बताएँ कि आप घर बदल रहे हैं। उसी क्षेत्र में वे कनेक्शन ट्रांसफर कर देंगे। दूसरे शहर जाने पर वे एक वाउचर देंगे, जिसे नए पते के डिस्ट्रीब्यूटर को देकर कनेक्शन फिर से शुरू करें।",
+        "kn": "ನೀವು ಮನೆ ಬದಲಾಯಿಸುತ್ತಿರುವುದನ್ನು ಈಗಿನ ವಿತರಕರಿಗೆ ತಿಳಿಸಿ. ಅದೇ ಪ್ರದೇಶದಲ್ಲಿ ಸಂಪರ್ಕ ವರ್ಗಾಯಿಸುತ್ತಾರೆ. ಬೇರೆ ಊರಿಗೆ ಹೋದರೆ ವೌಚರ್ ನೀಡುತ್ತಾರೆ, ಅದನ್ನು ಹೊಸ ವಿಳಾಸದ ವಿತರಕರಿಗೆ ನೀಡಿ ಸಂಪರ್ಕ ಮುಂದುವರಿಸಿ.",
+        "ta": "நீங்கள் வீடு மாறுவதை தற்போதைய விநியோகஸ்தரிடம் சொல்லுங்கள். அதே பகுதியில் இணைப்பை மாற்றித் தருவார்கள். வேறு ஊருக்குச் சென்றால் ஒரு வவுச்சர் தருவார்கள், அதை புதிய முகவரியின் விநியோகஸ்தரிடம் கொடுத்து இணைப்பைத் தொடருங்கள்.",
+        "te": "మీరు ఇల్లు మారుతున్నట్లు ప్రస్తుత డిస్ట్రిబ్యూటర్‌కు చెప్పండి. అదే ప్రాంతంలో కనెక్షన్ బదిలీ చేస్తారు. వేరే ఊరికి వెళ్తే వోచర్ ఇస్తారు, దాన్ని కొత్త చిరునామాలోని డిస్ట్రిబ్యూటర్‌కు ఇచ్చి కనెక్షన్ కొనసాగించండి."
+      }
+    },
+    {
+      "id": "second_cylinder",
+      "keywords": ["double bottle", "dbc", "extra cylinder"],
+      "questions": {
+        "en": ["can i get a second cylinder", "double cylinder connection", "how to get a spare cylinder"],
+        "hi": ["दूसरा सिलेंडर कैसे लें", "double cylinder connection"],
+        "kn": ["ಎರಡನೇ ಸಿಲಿಂಡರ್ ಹೇಗೆ ಪಡೆಯುವುದು", "eradane cylinder"],
+        "ta": ["இரண்டாவது சிலிண்டர் எப்படி பெறுவது", "irandavathu cylinder"],
+        "te": ["రెండో సిలిండర్ ఎలా పొందాలి", "rendo cylinder"]
+      },
+      "answers": {
+        "en": "Yes. Ask your distributor for a Double Bottle Connection (DBC). You pay an extra security deposit for the second cylinder. With a spare at home, you can book a refill as soon as one cylinder empties without any risk of running out.",
+        "hi": "हाँ। अपने डिस्ट्रीब्यूटर से डबल बॉटल कनेक्शन (DBC) माँगें। दूसरे सिलेंडर के लिए अतिरिक्त सिक्योरिटी डिपॉज़िट देना होता है। घर पर एक अतिरिक्त सिलेंडर रहने से गैस खत्म होने का डर नहीं रहता।",
+        "kn": "ಹೌದು. ವಿತರಕರಿಂದ ಡಬಲ್ ಬಾಟಲ್ ಕನೆಕ್ಷನ್ (DBC) ಕೇಳಿ. ಎರಡನೇ ಸಿಲಿಂಡರ್‌ಗೆ ಹೆಚ್ಚುವರಿ ಭದ್ರತಾ ಠೇವಣಿ ಕಟ್ಟಬೇಕು. ಮನೆಯಲ್ಲಿ ಹೆಚ್ಚುವರಿ ಸಿಲಿಂಡರ್ ಇದ್ದರೆ ಗ್ಯಾಸ್ ಖಾಲಿಯಾಗುವ ಭಯ ಇರುವುದಿಲ್ಲ.",
+        "ta": "ஆம். விநியோகஸ்தரிடம் டபுள் பாட்டில் இணைப்பு (DBC) கேளுங்கள். இரண்டாவது சிலிண்டருக்கு கூடுதல் வைப்புத்தொகை செலுத்த வேண்டும். வீட்டில் கூடுதல் சிலிண்டர் இருந்தால் கேஸ் தீர்ந்துவிடும் பயம் இல்லை.",
+        "te": "అవును. డిస్ట్రిబ్యూటర్‌ను డబుల్ బాటిల్ కనెక్షన్ (DBC) అడగండి. రెండో సిలిండర్‌కు అదనపు సెక్యూరిటీ డిపాజిట్ చెల్లించాలి. ఇంట్లో అదనపు సిలిండర్ ఉంటే గ్యాస్ అయిపోతుందనే భయం ఉండదు."
+      }
+    },
+    {
+      "id": "complaint",
+      "keywords": ["complaint", "grievance", "bad service", "extra money asked"],
+      "questions": {
+        "en": ["how do i file a complaint", "delivery person asked extra money", "distributor is not responding", "my cylinder is not delivered for many days"],
+        "hi": ["शिकायत कैसे करें", "delivery wale ne extra paise maange", "cylinder kai din se nahi aaya"],
+        "kn": ["ದೂರು ಹೇಗೆ ನೀಡುವುದು", "delivery avaru jaasti duddu kelidru"],
+        "ta": ["புகார் எப்படி அளிப்பது", "delivery aal extra kaasu kettar"],
+        "te": ["ఫిర్యాదు ఎలా ఇవ్వాలి", "delivery vaadu extra dabbulu adigadu"]
+      },
+      "answers": {
+        "en": "Pay only the amount printed on the cash memo/bill. For complaints, first contact your distributor. If it isn't solved, raise it with your oil company's customer care or website/app grievance section (see the official channels in the Locator section), quoting your consumer number and booking ID.",
+        "hi": "केवल कैश मेमो/बिल पर छपी राशि ही दें। शिकायत के लिए पहले डिस्ट्रीब्यूटर से बात करें। हल न हो तो कंज्यूमर नंबर और बुकिंग ID के साथ तेल कंपनी के कस्टमर केयर या वेबसाइट/ऐप पर शिकायत दर्ज करें।",
+        "kn": "ಕ್ಯಾಶ್ ಮೆಮೋ/ಬಿಲ್‌ನಲ್ಲಿ ಮುದ್ರಿತ ಮೊತ್ತ ಮಾತ್ರ ಪಾವತಿಸಿ. ದೂರಿಗೆ ಮೊದಲು ವಿತರಕರನ್ನು ಸಂಪರ್ಕಿಸಿ. ಪರಿಹಾರವಾಗದಿದ್ದರೆ ಗ್ರಾಹಕ ಸಂಖ್ಯೆ ಮತ್ತು ಬುಕಿಂಗ್ ID ಯೊಂದಿಗೆ ತೈಲ ಕಂಪನಿಯ ಗ್ರಾಹಕ ಸೇವೆ ಅಥವಾ ವೆಬ್‌ಸೈಟ್/ಆ್ಯಪ್‌ನಲ್ಲಿ ದೂರು ನೀಡಿ.",
+        "ta": "கேஷ் மெமோ/பில்லில் அச்சிடப்பட்ட தொகையை மட்டும் செலுத்துங்கள். புகாருக்கு முதலில் விநியோகஸ்தரை அணுகுங்கள். தீர்வு இல்லையெனில் நுகர்வோர் எண் மற்றும் புக்கிங் ID உடன் எண்ணெய் நிறுவன வாடிக்கையாளர் சேவை அல்லது இணையதளம்/ஆப்பில் புகார் அளியுங்கள்.",
+        "te": "క్యాష్ మెమో/బిల్‌పై ముద్రించిన మొత్తం మాత్రమే చెల్లించండి. ఫిర్యాదుకు ముందుగా డిస్ట్రిబ్యూటర్‌ను సంప్రదించండి. పరిష్కారం కాకపోతే కన్స్యూమర్ నంబర్ మరియు బుకింగ్ ID తో ఆయిల్ కంపెనీ కస్టమర్ కేర్ లేదా వెబ్‌సైట్/యాప్‌లో ఫిర్యాదు చేయండి."
+      }
+    },
+    {
+      "id": "save_gas",
+      "keywords": ["save gas tips", "reduce lpg usage", "gas lasts longer"],
+      "questions": {
+        "en": ["how can i save gas", "tips to make my cylinder last longer", "reduce my lpg consumption"],
+        "hi": ["गैस कैसे बचाएँ", "gas bachane ke tips", "cylinder zyada din kaise chale"],
+        "kn": ["ಗ್ಯಾಸ್ ಹೇಗೆ ಉಳಿಸುವುದು", "gas ulisuva tips"],
+        "ta": ["கேஸ் எப்படி சேமிப்பது", "gas save panna tips"],
+        "te": ["గ్యాస్ ఎలా ఆదా చేయాలి", "gas save cheyadaniki tips"]
+      },
+      "answers": {
+        "en": "Use a pressure cooker, cover pots with lids, soak rice and dals before cooking, keep the flame within the bottom of the vessel, use flat-bottomed vessels, keep everything ready before lighting the stove, and clean the burner regularly. Together these can save around 15–25% gas.",
+        "hi": "प्रेशर कुकर का उपयोग करें, बर्तन ढककर पकाएँ, चावल-दाल पहले भिगोएँ, लौ बर्तन के तले के भीतर रखें, चपटे तले वाले बर्तन लें, चूल्हा जलाने से पहले सब तैयार रखें और बर्नर साफ रखें। इससे लगभग 15–25% गैस बचती है।",
+        "kn": "ಪ್ರೆಶರ್ ಕುಕ್ಕರ್ ಬಳಸಿ, ಪಾತ್ರೆ ಮುಚ್ಚಿ ಬೇಯಿಸಿ, ಅಕ್ಕಿ-ಬೇಳೆ ಮೊದಲೇ ನೆನೆಸಿ, ಜ್ವಾಲೆ ಪಾತ್ರೆಯ ತಳದೊಳಗೆ ಇರಲಿ, ಚಪ್ಪಟೆ ತಳದ ಪಾತ್ರೆ ಬಳಸಿ, ಒಲೆ ಹಚ್ಚುವ ಮೊದಲು ಎಲ್ಲ ಸಿದ್ಧವಿಡಿ ಮತ್ತು ಬರ್ನರ್ ಸ್ವಚ್ಛವಾಗಿಡಿ. ಇದರಿಂದ ಸುಮಾರು 15–25% ಗ್ಯಾಸ್ ಉಳಿಯುತ್ತದೆ.",
+        "ta": "பிரஷர் குக்கர் பயன்படுத்துங்கள், பாத்திரங்களை மூடி சமையுங்கள், அரிசி-பருப்பை முன்பே ஊறவையுங்கள், தீ பாத்திர அடிப்பகுதிக்குள் இருக்கட்டும், தட்டையான அடிப்பகுதி பாத்திரம் பயன்படுத்துங்கள், அடுப்பை பற்றவைக்கும் முன் எல்லாம் தயாராக வையுங்கள், பர்னரைச் சுத்தமாக வையுங்கள். இதனால் சுமார் 15–25% கேஸ் சேமிக்கலாம்.",
+        "te": "ప్రెషర్ కుక్కర్ వాడండి, గిన్నెలపై మూత పెట్టండి, బియ్యం-పప్పు ముందే నానబెట్టండి, మంట గిన్నె అడుగు లోపలే ఉండేలా చూడండి, చదునైన అడుగు గిన్నెలు వాడండి, స్టవ్ వెలిగించే ముందు అన్నీ సిద్ధం చేసుకోండి, బర్నర్ శుభ్రంగా ఉంచండి. దీనివల్ల సుమారు 15–25% గ్యాస్ ఆదా అవుతుంది."
+      }
+    },
+    {
+      "id": "flame_colour",
+      "keywords": ["yellow flame", "orange flame", "burner not working", "weak flame"],
+      "questions": {
+        "en": ["why is my flame yellow", "flame is orange and makes soot", "burner flame is weak"],
+        "hi": ["लौ पीली क्यों है", "flame peeli aa rahi hai", "flame kam aa rahi hai"],
+        "kn": ["ಜ್ವಾಲೆ ಹಳದಿ ಯಾಕೆ", "flame haladi barthide"],
+        "ta": ["தீ ஏன் மஞ்சளாக உள்ளது", "flame manjala varudhu"],
+        "te": ["మంట పసుపుగా ఎందుకు ఉంది", "manta pasupu ga vastondi"]
+      },
+      "answers": {
+        "en": "A healthy LPG flame is blue. A yellow or orange flame usually means a dirty or clogged burner, so clean the burner holes with a pin and let it dry. A weak flame on all burners can mean the cylinder is nearly empty, so check the gas level. If it continues, ask your distributor for a stove service.",
+        "hi": "सही LPG लौ नीली होती है। पीली या नारंगी लौ का मतलब आमतौर पर गंदा या बंद बर्नर है, इसलिए बर्नर के छेद पिन से साफ करें और सूखने दें। सभी बर्नर पर कमज़ोर लौ का मतलब सिलेंडर लगभग खाली हो सकता है।",
+        "kn": "ಸರಿಯಾದ LPG ಜ್ವಾಲೆ ನೀಲಿ. ಹಳದಿ ಅಥವಾ ಕಿತ್ತಳೆ ಜ್ವಾಲೆ ಎಂದರೆ ಸಾಮಾನ್ಯವಾಗಿ ಬರ್ನರ್ ಕೊಳೆಯಾಗಿದೆ, ರಂಧ್ರಗಳನ್ನು ಪಿನ್‌ನಿಂದ ಸ್ವಚ್ಛಗೊಳಿಸಿ ಒಣಗಲು ಬಿಡಿ. ಎಲ್ಲಾ ಬರ್ನರ್‌ಗಳಲ್ಲಿ ದುರ್ಬಲ ಜ್ವಾಲೆ ಎಂದರೆ ಸಿಲಿಂಡರ್ ಬಹುತೇಕ ಖಾಲಿ ಇರಬಹುದು.",
+        "ta": "சரியான LPG தீ நீல நிறம். மஞ்சள் அல்லது ஆரஞ்சு தீ என்றால் பொதுவாக பர்னர் அழுக்காக உள்ளது, துளைகளை ஊசியால் சுத்தம் செய்து உலர விடுங்கள். எல்லா பர்னர்களிலும் தீ பலவீனமாக இருந்தால் சிலிண்டர் கிட்டத்தட்ட காலியாக இருக்கலாம்.",
+        "te": "సరైన LPG మంట నీలం రంగులో ఉంటుంది. పసుపు లేదా నారింజ మంట అంటే సాధారణంగా బర్నర్ మురికిగా ఉంది, రంధ్రాలను పిన్‌తో శుభ్రం చేసి ఆరనివ్వండి. అన్ని బర్నర్లలో మంట బలహీనంగా ఉంటే సిలిండర్ దాదాపు ఖాళీ కావచ్చు."
+      }
+    },
+    {
+      "id": "wet_cloth",
+      "keywords": ["wet towel trick", "check gas without scale"],
+      "questions": {
+        "en": ["how to know how much gas is in the cylinder without a scale", "wet cloth trick", "how to check gas level at home"],
+        "hi": ["बिना तराजू गैस कितनी है कैसे जानें", "geele kapde wala tarika"],
+        "kn": ["ತೂಕ ಯಂತ್ರ ಇಲ್ಲದೆ ಗ್ಯಾಸ್ ಎಷ್ಟು ಇದೆ ತಿಳಿಯುವುದು", "odde batte trick"],
+        "ta": ["தராசு இல்லாமல் எவ்வளவு கேஸ் உள்ளது என அறிவது", "eera thuni trick"],
+        "te": ["త్రాసు లేకుండా గ్యాస్ ఎంత ఉందో తెలుసుకోవడం", "tadi gudda trick"]
+      },
+      "answers": {
+        "en": "Wrap a wet cloth around the cylinder for a minute, then remove it. The part with liquid gas inside stays cooler and dries more slowly, so the line where drying changes shows the gas level. Use the 'Check Gas Level' button on the dashboard to record it, and the forecast will recalibrate.",
+        "hi": "सिलेंडर पर एक मिनट के लिए गीला कपड़ा लपेटें और फिर हटा दें। जहाँ अंदर तरल गैस है वह हिस्सा ठंडा रहता है और देर से सूखता है, इसलिए जहाँ सूखना बदलता है वही गैस का स्तर है। डैशबोर्ड पर 'Check Gas Level' से इसे दर्ज करें।",
+        "kn": "ಸಿಲಿಂಡರ್‌ಗೆ ಒಂದು ನಿಮಿಷ ಒದ್ದೆ ಬಟ್ಟೆ ಸುತ್ತಿ ತೆಗೆಯಿರಿ. ಒಳಗೆ ದ್ರವ ಗ್ಯಾಸ್ ಇರುವ ಭಾಗ ತಣ್ಣಗಿದ್ದು ನಿಧಾನವಾಗಿ ಒಣಗುತ್ತದೆ; ಒಣಗುವಿಕೆ ಬದಲಾಗುವ ರೇಖೆಯೇ ಗ್ಯಾಸ್ ಮಟ್ಟ. ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನ 'Check Gas Level' ಮೂಲಕ ದಾಖಲಿಸಿ.",
+        "ta": "சிலிண்டரில் ஒரு நிமிடம் ஈரத் துணியைச் சுற்றி பிறகு எடுங்கள். உள்ளே திரவ கேஸ் உள்ள பகுதி குளிர்ச்சியாக இருந்து மெதுவாக உலரும்; உலர்தல் மாறும் கோடே கேஸ் அளவு. டாஷ்போர்டில் 'Check Gas Level' மூலம் பதிவு செய்யுங்கள்.",
+        "te": "సిలిండర్‌కు ఒక నిమిషం తడి గుడ్డ చుట్టి తీసేయండి. లోపల ద్రవ గ్యాస్ ఉన్న భాగం చల్లగా ఉండి నెమ్మదిగా ఆరుతుంది; ఆరడం మారే గీతే గ్యాస్ స్థాయి. డాష్‌బోర్డ్‌లో 'Check Gas Level' ద్వారా నమోదు చేయండి."
+      }
+    },
+    {
+      "id": "gas_smell_why",
+      "keywords": ["lpg smell", "mercaptan", "why lpg smells"],
+      "questions": {
+        "en": ["why does lpg smell", "lpg has no smell naturally", "what gives gas its smell"],
+        "hi": ["एलपीजी में बदबू क्यों होती है", "gas me smell kyun hoti hai"],
+        "kn": ["ಎಲ್‌ಪಿಜಿಗೆ ವಾಸನೆ ಯಾಕೆ", "gas ge vaasane yaake"],
+        "ta": ["எல்பிஜி ஏன் வாசனை வீசுகிறது", "gas ku smell yen"],
+        "te": ["ఎల్‌పిజికి వాసన ఎందుకు", "gas ki vasana enduku"]
+      },
+      "answers": {
+        "en": "LPG is naturally odourless. A strong-smelling compound (a mercaptan) is added on purpose so that you can notice even a small leak. If you smell it, treat it as a leak: regulator off, no switches or flames, open windows, call 1906.",
+        "hi": "LPG में अपनी कोई गंध नहीं होती। एक तेज़ गंध वाला पदार्थ (मर्कैप्टन) जानबूझकर मिलाया जाता है ताकि छोटा लीक भी पता चले। गंध आए तो लीक मानें: रेगुलेटर बंद, कोई स्विच या आग नहीं, खिड़कियाँ खोलें, 1906 पर कॉल करें।",
+        "kn": "LPG ಗೆ ಸ್ವಾಭಾವಿಕವಾಗಿ ವಾಸನೆ ಇಲ್ಲ. ಸಣ್ಣ ಸೋರಿಕೆಯೂ ಗೊತ್ತಾಗಲೆಂದು ತೀವ್ರ ವಾಸನೆಯ ವಸ್ತು (ಮರ್ಕ್ಯಾಪ್ಟನ್) ಸೇರಿಸಲಾಗುತ್ತದೆ. ವಾಸನೆ ಬಂದರೆ ಸೋರಿಕೆ ಎಂದು ತಿಳಿಯಿರಿ: ರೆಗ್ಯುಲೇಟರ್ ಆಫ್, ಸ್ವಿಚ್/ಬೆಂಕಿ ಬೇಡ, ಕಿಟಕಿ ತೆರೆಯಿರಿ, 1906 ಗೆ ಕರೆ ಮಾಡಿ.",
+        "ta": "LPG க்கு இயற்கையாக வாசனை இல்லை. சிறிய கசிவையும் உணர ஒரு கடும் வாசனைப் பொருள் (மெர்காப்டன்) வேண்டுமென்றே சேர்க்கப்படுகிறது. வாசனை வந்தால் கசிவாகக் கருதுங்கள்: ரெகுலேட்டர் அணை, சுவிட்ச்/தீ வேண்டாம், ஜன்னல் திற, 1906 அழை.",
+        "te": "LPG కి సహజంగా వాసన ఉండదు. చిన్న లీక్ కూడా తెలియడానికి ఘాటైన వాసన గల పదార్థం (మెర్కాప్టాన్) కావాలనే కలుపుతారు. వాసన వస్తే లీక్‌గా భావించండి: రెగ్యులేటర్ ఆఫ్, స్విచ్‌లు/మంట వద్దు, కిటికీలు తెరవండి, 1906 కి కాల్ చేయండి."
+      }
+    },
+    {
+      "id": "cylinder_sizes",
+      "keywords": ["5 kg cylinder", "19 kg commercial", "chhotu cylinder", "ftl"],
+      "questions": {
+        "en": ["what cylinder sizes are available", "difference between domestic and commercial cylinder", "what is a 5 kg cylinder"],
+        "hi": ["कौन से सिलेंडर साइज़ मिलते हैं", "5 kilo cylinder kya hai"],
+        "kn": ["ಯಾವ ಸಿಲಿಂಡರ್ ಗಾತ್ರಗಳು ಸಿಗುತ್ತವೆ", "5 kg cylinder"],
+        "ta": ["என்ன சிலிண்டர் அளவுகள் கிடைக்கும்", "5 kg cylinder"],
+        "te": ["ఏ సిలిండర్ సైజులు దొరుకుతాయి", "5 kg cylinder"]
+      },
+      "answers": {
+        "en": "Common sizes: 14.2 kg domestic (most homes), 5 kg small domestic/FTL cylinders (students, small families, migrants), and 19 kg or larger commercial cylinders for businesses. Domestic cylinders must not be used for commercial purposes.",
+        "hi": "आम साइज़: 14.2 किलो घरेलू (ज़्यादातर घरों में), 5 किलो छोटा घरेलू/FTL सिलेंडर (छात्र, छोटे परिवार) और व्यापार के लिए 19 किलो या बड़े कमर्शियल सिलेंडर। घरेलू सिलेंडर का व्यावसायिक उपयोग नहीं करना चाहिए।",
+        "kn": "ಸಾಮಾನ್ಯ ಗಾತ್ರಗಳು: 14.2 ಕೆಜಿ ಗೃಹ ಬಳಕೆ, 5 ಕೆಜಿ ಸಣ್ಣ/FTL ಸಿಲಿಂಡರ್ (ವಿದ್ಯಾರ್ಥಿಗಳು, ಸಣ್ಣ ಕುಟುಂಬಗಳು), ಮತ್ತು ವ್ಯಾಪಾರಕ್ಕೆ 19 ಕೆಜಿ ಅಥವಾ ಹೆಚ್ಚಿನ ವಾಣಿಜ್ಯ ಸಿಲಿಂಡರ್. ಗೃಹ ಸಿಲಿಂಡರ್ ಅನ್ನು ವಾಣಿಜ್ಯಕ್ಕೆ ಬಳಸಬಾರದು.",
+        "ta": "பொதுவான அளவுகள்: 14.2 கிலோ வீட்டு உபயோகம், 5 கிலோ சிறிய/FTL சிலிண்டர் (மாணவர்கள், சிறு குடும்பங்கள்), வணிகத்திற்கு 19 கிலோ அல்லது பெரிய சிலிண்டர். வீட்டு சிலிண்டரை வணிகத்திற்குப் பயன்படுத்தக் கூடாது.",
+        "te": "సాధారణ సైజులు: 14.2 కిలోల గృహ వినియోగం, 5 కిలోల చిన్న/FTL సిలిండర్ (విద్యార్థులు, చిన్న కుటుంబాలు), వ్యాపారానికి 19 కిలోలు లేదా పెద్ద వాణిజ్య సిలిండర్. గృహ సిలిండర్‌ను వాణిజ్యానికి వాడకూడదు."
+      }
+    },
+    {
+      "id": "how_prediction_works",
+      "keywords": ["how does smartlpg predict", "accuracy", "household factor"],
+      "questions": {
+        "en": ["how does the app predict when gas will finish", "how accurate is the prediction", "what is the household factor", "why did my prediction change"],
+        "hi": ["ऐप कैसे बताता है गैस कब खत्म होगी", "prediction kaise hota hai"],
+        "kn": ["ಆ್ಯಪ್ ಗ್ಯಾಸ್ ಖಾಲಿ ದಿನ ಹೇಗೆ ಊಹಿಸುತ್ತದೆ", "prediction hege"],
+        "ta": ["ஆப் கேஸ் தீரும் நாளை எப்படி கணிக்கிறது", "prediction eppadi"],
+        "te": ["యాప్ గ్యాస్ అయిపోయే రోజును ఎలా అంచనా వేస్తుంది", "prediction ela"]
+      },
+      "answers": {
+        "en": "An ML model turns your household details into a normal-day burn rate. Each day is then adjusted for weekends, festivals, school holidays, guests, trips and your check-ins. Every level check or 'cylinder ran out' teaches the app your real usage (the household factor), so the forecast range narrows over time.",
+        "hi": "एक ML मॉडल आपके घर की जानकारी से सामान्य दिन की खपत निकालता है। फिर हर दिन को वीकेंड, त्योहार, स्कूल छुट्टी, मेहमान, यात्रा और आपके चेक-इन से समायोजित किया जाता है। हर लेवल चेक या 'सिलेंडर खत्म' से ऐप आपकी असली खपत सीखता है।",
+        "kn": "ML ಮಾದರಿ ನಿಮ್ಮ ಮನೆಯ ವಿವರಗಳಿಂದ ಸಾಮಾನ್ಯ ದಿನದ ಬಳಕೆ ಲೆಕ್ಕಿಸುತ್ತದೆ. ನಂತರ ಪ್ರತಿ ದಿನವನ್ನು ವೀಕೆಂಡ್, ಹಬ್ಬ, ಶಾಲಾ ರಜೆ, ಅತಿಥಿಗಳು, ಪ್ರವಾಸ ಮತ್ತು ನಿಮ್ಮ ಚೆಕ್-ಇನ್‌ಗಳಿಗೆ ಹೊಂದಿಸಲಾಗುತ್ತದೆ. ಪ್ರತಿ ಮಟ್ಟದ ಪರಿಶೀಲನೆಯಿಂದ ಆ್ಯಪ್ ನಿಮ್ಮ ನಿಜವಾದ ಬಳಕೆ ಕಲಿಯುತ್ತದೆ.",
+        "ta": "ML மாதிரி உங்கள் வீட்டு விவரங்களிலிருந்து சாதாரண நாள் பயன்பாட்டைக் கணக்கிடுகிறது. பிறகு ஒவ்வொரு நாளும் வார இறுதி, பண்டிகை, பள்ளி விடுமுறை, விருந்தினர், பயணம் மற்றும் உங்கள் செக்-இன்களுக்கு ஏற்ப மாற்றப்படுகிறது. ஒவ்வொரு அளவு சோதனையும் ஆப்புக்கு உங்கள் உண்மையான பயன்பாட்டைக் கற்றுத்தருகிறது.",
+        "te": "ML మోడల్ మీ ఇంటి వివరాల నుండి సాధారణ రోజు వినియోగాన్ని లెక్కిస్తుంది. తర్వాత ప్రతి రోజును వీకెండ్, పండుగలు, స్కూల్ సెలవులు, అతిథులు, ప్రయాణాలు మరియు మీ చెక్-ఇన్‌లకు అనుగుణంగా సర్దుబాటు చేస్తుంది. ప్రతి లెవల్ చెక్‌తో యాప్ మీ నిజమైన వినియోగాన్ని నేర్చుకుంటుంది."
+      }
+    },
+    {
+      "id": "festivals_feature",
+      "keywords": ["festival setting", "add festival", "diwali usage"],
+      "questions": {
+        "en": ["how do i add festivals", "does the app consider diwali or eid", "festival gas usage"],
+        "hi": ["त्योहार कैसे जोड़ें", "diwali eid ka dhyan rakhta hai kya"],
+        "kn": ["ಹಬ್ಬಗಳನ್ನು ಹೇಗೆ ಸೇರಿಸುವುದು", "habba add maadodu hege"],
+        "ta": ["பண்டிகைகளை எப்படி சேர்ப்பது", "pandigai add panradhu"],
+        "te": ["పండుగలను ఎలా జోడించాలి", "pandugalu add cheyadam"]
+      },
+      "answers": {
+        "en": "Open the Usage Calendar section and tap 'Festivals'. Pick the festivals your family celebrates (Diwali, Eid, Christmas, Pongal, Onam and more). The forecast then expects extra cooking on those days and may suggest booking earlier.",
+        "hi": "Usage Calendar में 'Festivals' दबाएँ और अपने परिवार के त्योहार चुनें (दिवाली, ईद, क्रिसमस, पोंगल, ओणम आदि)। फिर अनुमान उन दिनों ज़्यादा खाना बनने को ध्यान में रखेगा और पहले बुकिंग सुझा सकता है।",
+        "kn": "Usage Calendar ನಲ್ಲಿ 'Festivals' ಒತ್ತಿ ನಿಮ್ಮ ಕುಟುಂಬ ಆಚರಿಸುವ ಹಬ್ಬಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ (ದೀಪಾವಳಿ, ಈದ್, ಕ್ರಿಸ್ಮಸ್, ಸಂಕ್ರಾಂತಿ, ಓಣಂ). ಮುನ್ಸೂಚನೆ ಆ ದಿನಗಳಲ್ಲಿ ಹೆಚ್ಚು ಅಡುಗೆ ನಿರೀಕ್ಷಿಸುತ್ತದೆ.",
+        "ta": "Usage Calendar இல் 'Festivals' அழுத்தி உங்கள் குடும்பம் கொண்டாடும் பண்டிகைகளைத் தேர்ந்தெடுங்கள் (தீபாவளி, ஈத், கிறிஸ்துமஸ், பொங்கல், ஓணம்). அந்த நாட்களில் அதிக சமையலைக் கணிப்பு கணக்கில் கொள்ளும்.",
+        "te": "Usage Calendar లో 'Festivals' నొక్కి మీ కుటుంబం జరుపుకునే పండుగలను ఎంచుకోండి (దీపావళి, ఈద్, క్రిస్మస్, సంక్రాంతి, ఓణం). ఆ రోజుల్లో ఎక్కువ వంటను అంచనా పరిగణిస్తుంది."
+      }
+    },
+    {
+      "id": "delivery_late",
+      "keywords": ["delivery delayed", "late delivery"],
+      "questions": {
+        "en": ["why is my delivery late", "delivery is delayed", "how long does delivery take"],
+        "hi": ["डिलीवरी में देरी क्यों", "delivery late kyun hai"],
+        "kn": ["ಡೆಲಿವರಿ ತಡ ಯಾಕೆ", "delivery late"],
+        "ta": ["டெலிவரி ஏன் தாமதம்", "delivery late"],
+        "te": ["డెలివరీ ఆలస్యం ఎందుకు", "delivery late"]
+      },
+      "answers": {
+        "en": "Delivery usually takes a few days after booking and can be slower around festivals or holidays. Ask me 'booking status' to see your stage. If it's past the expected date, call your distributor with your booking ID; if unresolved, use your oil company's customer care.",
+        "hi": "डिलीवरी आमतौर पर बुकिंग के कुछ दिनों में होती है और त्योहारों पर देर हो सकती है। मुझसे 'बुकिंग स्टेटस' पूछें। तय तारीख निकल जाए तो बुकिंग ID के साथ डिस्ट्रीब्यूटर को कॉल करें।",
+        "kn": "ಡೆಲಿವರಿ ಸಾಮಾನ್ಯವಾಗಿ ಬುಕಿಂಗ್ ನಂತರ ಕೆಲವು ದಿನಗಳಲ್ಲಿ ಆಗುತ್ತದೆ, ಹಬ್ಬಗಳಲ್ಲಿ ತಡವಾಗಬಹುದು. 'ಬುಕಿಂಗ್ ಸ್ಥಿತಿ' ಕೇಳಿ. ನಿರೀಕ್ಷಿತ ದಿನಾಂಕ ಮೀರಿದರೆ ಬುಕಿಂಗ್ ID ಯೊಂದಿಗೆ ವಿತರಕರಿಗೆ ಕರೆ ಮಾಡಿ.",
+        "ta": "டெலிவரி பொதுவாக புக்கிங் செய்து சில நாட்களில் வரும், பண்டிகை நாட்களில் தாமதமாகலாம். 'புக்கிங் நிலை' கேளுங்கள். எதிர்பார்த்த தேதி கடந்தால் புக்கிங் ID உடன் விநியோகஸ்தரை அழையுங்கள்.",
+        "te": "డెలివరీ సాధారణంగా బుకింగ్ తర్వాత కొన్ని రోజుల్లో వస్తుంది, పండుగల సమయంలో ఆలస్యం కావచ్చు. 'బుకింగ్ స్థితి' అడగండి. అంచనా తేదీ దాటితే బుకింగ్ ID తో డిస్ట్రిబ్యూటర్‌కు కాల్ చేయండి."
+      }
+    },
+    {
+      "id": "children_safety",
+      "keywords": ["kids near stove", "child safety kitchen"],
+      "questions": {
+        "en": ["how to keep children safe near the gas stove", "kitchen safety for kids"],
+        "hi": ["बच्चों को गैस चूल्हे से कैसे सुरक्षित रखें", "bacchon ki safety"],
+        "kn": ["ಮಕ್ಕಳನ್ನು ಗ್ಯಾಸ್ ಒಲೆಯಿಂದ ಹೇಗೆ ಸುರಕ್ಷಿತವಾಗಿಡುವುದು"],
+        "ta": ["குழந்தைகளை கேஸ் அடுப்பிலிருந்து எப்படி பாதுகாப்பது"],
+        "te": ["పిల్లలను గ్యాస్ స్టవ్ నుండి ఎలా సురక్షితంగా ఉంచాలి"]
+      },
+      "answers": {
+        "en": "Keep the stove on a raised platform, turn pot handles inward, never let children operate knobs or the regulator, keep matches and lighters out of reach, and turn the regulator off when not cooking.",
+        "hi": "चूल्हा ऊँचे प्लेटफॉर्म पर रखें, बर्तनों के हैंडल अंदर की ओर रखें, बच्चों को नॉब या रेगुलेटर न छूने दें, माचिस-लाइटर पहुँच से दूर रखें और खाना न बनाते समय रेगुलेटर बंद रखें।",
+        "kn": "ಒಲೆಯನ್ನು ಎತ್ತರದ ವೇದಿಕೆಯಲ್ಲಿ ಇಡಿ, ಪಾತ್ರೆಗಳ ಹಿಡಿಗಳನ್ನು ಒಳಮುಖವಾಗಿಡಿ, ಮಕ್ಕಳಿಗೆ ನಾಬ್ ಅಥವಾ ರೆಗ್ಯುಲೇಟರ್ ಮುಟ್ಟಲು ಬಿಡಬೇಡಿ, ಬೆಂಕಿಕಡ್ಡಿ-ಲೈಟರ್ ದೂರವಿಡಿ, ಅಡುಗೆ ಇಲ್ಲದಾಗ ರೆಗ್ಯುಲೇಟರ್ ಆಫ್ ಮಾಡಿ.",
+        "ta": "அடுப்பை உயரமான மேடையில் வையுங்கள், பாத்திரக் கைப்பிடிகளை உள்நோக்கி வையுங்கள், குழந்தைகள் குமிழ் அல்லது ரெகுலேட்டரைத் தொட விடாதீர்கள், தீப்பெட்டி-லைட்டரை எட்டாத இடத்தில் வையுங்கள், சமைக்காதபோது ரெகுலேட்டரை அணையுங்கள்.",
+        "te": "స్టవ్‌ను ఎత్తైన ప్లాట్‌ఫారమ్‌పై ఉంచండి, గిన్నెల హ్యాండిల్స్ లోపలికి తిప్పండి, పిల్లలను నాబ్‌లు లేదా రెగ్యులేటర్ తాకనివ్వకండి, అగ్గిపెట్టె-లైటర్ అందకుండా ఉంచండి, వంట లేనప్పుడు రెగ్యులేటర్ ఆఫ్ చేయండి."
+      }
+    },
+    {
+      "id": "emergency_numbers",
+      "keywords": ["1906", "fire number", "emergency number"],
+      "questions": {
+        "en": ["what are the emergency numbers", "lpg emergency helpline", "fire brigade number"],
+        "hi": ["इमरजेंसी नंबर क्या हैं", "gas emergency number"],
+        "kn": ["ತುರ್ತು ಸಂಖ್ಯೆಗಳು ಯಾವುವು", "emergency number"],
+        "ta": ["அவசர எண்கள் என்ன", "emergency number"],
+        "te": ["అత్యవసర నంబర్లు ఏమిటి", "emergency number"]
+      },
+      "answers": {
+        "en": "LPG emergency (leaks), all companies: 1906. Fire: 101. National emergency: 112. Call from outside the house if you smell gas.",
+        "hi": "LPG इमरजेंसी (लीक), सभी कंपनियाँ: 1906। फायर: 101। राष्ट्रीय आपातकाल: 112। गैस की गंध आए तो घर के बाहर से कॉल करें।",
+        "kn": "LPG ತುರ್ತು (ಸೋರಿಕೆ), ಎಲ್ಲಾ ಕಂಪನಿಗಳು: 1906. ಅಗ್ನಿಶಾಮಕ: 101. ರಾಷ್ಟ್ರೀಯ ತುರ್ತು: 112. ಗ್ಯಾಸ್ ವಾಸನೆ ಬಂದರೆ ಮನೆಯ ಹೊರಗಿನಿಂದ ಕರೆ ಮಾಡಿ.",
+        "ta": "LPG அவசரம் (கசிவு), எல்லா நிறுவனங்களும்: 1906. தீயணைப்பு: 101. தேசிய அவசரம்: 112. கேஸ் வாசனை வந்தால் வீட்டுக்கு வெளியிலிருந்து அழையுங்கள்.",
+        "te": "LPG అత్యవసరం (లీక్), అన్ని కంపెనీలు: 1906. ఫైర్: 101. జాతీయ అత్యవసరం: 112. గ్యాస్ వాసన వస్తే ఇంటి బయట నుండి కాల్ చేయండి."
+      }
+    },
+    {
+      "id": "booking_gap",
+      "keywords": ["25 days", "booking locked", "cannot book"],
+      "questions": {
+        "en": ["why can't i book a refill now", "booking is locked", "minimum gap between bookings"],
+        "hi": ["अभी बुकिंग क्यों नहीं हो रही", "booking lock kyun hai"],
+        "kn": ["ಈಗ ಬುಕಿಂಗ್ ಯಾಕೆ ಆಗುತ್ತಿಲ್ಲ", "booking lock"],
+        "ta": ["இப்போது ஏன் புக் செய்ய முடியவில்லை", "booking lock"],
+        "te": ["ఇప్పుడు బుకింగ్ ఎందుకు కావడం లేదు", "booking lock"]
+      },
+      "answers": {
+        "en": "Bookings are blocked while a previous order is still on its way, and SmartLPG applies a 25-day gap between bookings. Your distributor may follow its own rules too. Ask me 'when can I book next' to see your eligible date.",
+        "hi": "पिछला ऑर्डर रास्ते में हो तो नई बुकिंग नहीं होती, और SmartLPG दो बुकिंग के बीच 25 दिन का अंतर रखता है। आपके डिस्ट्रीब्यूटर के अपने नियम भी हो सकते हैं। 'अगली बुकिंग कब' पूछें।",
+        "kn": "ಹಿಂದಿನ ಆರ್ಡರ್ ದಾರಿಯಲ್ಲಿದ್ದರೆ ಹೊಸ ಬುಕಿಂಗ್ ಆಗುವುದಿಲ್ಲ, ಮತ್ತು SmartLPG ಎರಡು ಬುಕಿಂಗ್‌ಗಳ ನಡುವೆ 25 ದಿನದ ಅಂತರ ಇಡುತ್ತದೆ. ವಿತರಕರ ನಿಯಮಗಳೂ ಇರಬಹುದು. 'ಮುಂದಿನ ಬುಕಿಂಗ್ ಯಾವಾಗ' ಕೇಳಿ.",
+        "ta": "முந்தைய ஆர்டர் வழியில் இருந்தால் புதிய புக்கிங் ஆகாது, மேலும் SmartLPG இரண்டு புக்கிங்குகளுக்கு இடையே 25 நாள் இடைவெளி வைக்கிறது. விநியோகஸ்தரின் விதிகளும் இருக்கலாம். 'அடுத்த புக்கிங் எப்போது' கேளுங்கள்.",
+        "te": "మునుపటి ఆర్డర్ దారిలో ఉంటే కొత్త బుకింగ్ కాదు, SmartLPG రెండు బుకింగ్‌ల మధ్య 25 రోజుల వ్యవధి ఉంచుతుంది. డిస్ట్రిబ్యూటర్ నియమాలు కూడా ఉండవచ్చు. 'తదుపరి బుకింగ్ ఎప్పుడు' అడగండి."
+      }
+    },
+    {
+      "id": "check_in_feature",
+      "keywords": ["daily check in", "cooking check-in"],
+      "questions": {
+        "en": ["what is the daily check in", "why should i tell how much i cooked", "how do check-ins help"],
+        "hi": ["डेली चेक-इन क्या है", "check in kyun kare"],
+        "kn": ["ದೈನಂದಿನ ಚೆಕ್-ಇನ್ ಎಂದರೇನು"],
+        "ta": ["தினசரி செக்-இன் என்றால் என்ன"],
+        "te": ["రోజువారీ చెక్-ఇన్ అంటే ఏమిటి"]
+      },
+      "answers": {
+        "en": "A check-in is one tap telling the app how much you cooked today: didn't cook, less, normal or more. It replaces the app's guess for that day, so the gas-left number stays accurate without any sensor. You can also just tell me, e.g. 'we didn't cook today'.",
+        "hi": "चेक-इन एक टैप है जिससे आप बताते हैं कि आज कितना खाना बना: नहीं बना, कम, सामान्य या ज़्यादा। यह उस दिन का अनुमान बदल देता है। आप मुझे भी बता सकते हैं, जैसे 'आज खाना नहीं बनाया'।",
+        "kn": "ಚೆಕ್-ಇನ್ ಎಂದರೆ ಇವತ್ತು ಎಷ್ಟು ಅಡುಗೆ ಮಾಡಿದಿರಿ ಎಂದು ಒಂದು ಟ್ಯಾಪ್‌ನಲ್ಲಿ ತಿಳಿಸುವುದು: ಇಲ್ಲ, ಕಡಿಮೆ, ಸಾಮಾನ್ಯ ಅಥವಾ ಹೆಚ್ಚು. ನನಗೂ ಹೇಳಬಹುದು, ಉದಾ: 'ಇವತ್ತು ಅಡುಗೆ ಮಾಡಿಲ್ಲ'.",
+        "ta": "செக்-இன் என்பது இன்று எவ்வளவு சமைத்தீர்கள் என ஒரே தட்டலில் சொல்வது: இல்லை, குறைவு, சாதாரணம், அதிகம். என்னிடமும் சொல்லலாம், எ.கா. 'இன்று சமைக்கவில்லை'.",
+        "te": "చెక్-ఇన్ అంటే ఈరోజు ఎంత వంట చేశారో ఒక్క ట్యాప్‌లో చెప్పడం: చేయలేదు, తక్కువ, సాధారణం, ఎక్కువ. నాకు కూడా చెప్పవచ్చు, ఉదా. 'ఈరోజు వంట చేయలేదు'."
+      }
+    },
+    {
+      "id": "payment_refund",
+      "keywords": ["refund", "payment failed", "cancel booking"],
+      "questions": {
+        "en": ["how do i cancel a booking", "payment failed but money deducted", "refund for cancelled booking"],
+        "hi": ["बुकिंग कैसे रद्द करें", "paise kat gaye booking nahi hui"],
+        "kn": ["ಬುಕಿಂಗ್ ರದ್ದು ಮಾಡುವುದು ಹೇಗೆ", "duddu hoytu booking aagilla"],
+        "ta": ["புக்கிங்கை எப்படி ரத்து செய்வது", "kaasu poyiduchu booking aagala"],
+        "te": ["బుకింగ్ ఎలా రద్దు చేయాలి", "dabbulu poyayi booking kaledu"]
+      },
+      "answers": {
+        "en": "Cancel through the same channel you booked with (oil company app/website or your distributor) before the cylinder is dispatched. If money was deducted for a failed or cancelled online payment, it is normally refunded to the same account. If it doesn't arrive, contact your distributor or the company's customer care with the transaction ID.",
+        "hi": "सिलेंडर भेजे जाने से पहले उसी माध्यम से रद्द करें जिससे बुक किया था। असफल या रद्द ऑनलाइन भुगतान का पैसा आमतौर पर उसी खाते में लौट आता है। न आए तो ट्रांज़ैक्शन ID के साथ डिस्ट्रीब्यूटर या कस्टमर केयर से संपर्क करें।",
+        "kn": "ಸಿಲಿಂಡರ್ ಕಳುಹಿಸುವ ಮೊದಲು ಬುಕ್ ಮಾಡಿದ ಅದೇ ಮಾರ್ಗದಲ್ಲಿ ರದ್ದು ಮಾಡಿ. ವಿಫಲ ಅಥವಾ ರದ್ದಾದ ಆನ್‌ಲೈನ್ ಪಾವತಿಯ ಹಣ ಸಾಮಾನ್ಯವಾಗಿ ಅದೇ ಖಾತೆಗೆ ಮರಳುತ್ತದೆ. ಬರದಿದ್ದರೆ ವಹಿವಾಟು ID ಯೊಂದಿಗೆ ವಿತರಕರು ಅಥವಾ ಗ್ರಾಹಕ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+        "ta": "சிலிண்டர் அனுப்பப்படும் முன், புக் செய்த அதே வழியில் ரத்து செய்யுங்கள். தோல்வியடைந்த அல்லது ரத்தான ஆன்லைன் கட்டணம் பொதுவாக அதே கணக்கிற்குத் திரும்பும். வரவில்லை என்றால் பரிவர்த்தனை ID உடன் விநியோகஸ்தர் அல்லது வாடிக்கையாளர் சேவையை அணுகுங்கள்.",
+        "te": "సిలిండర్ పంపే ముందు, బుక్ చేసిన అదే మార్గంలో రద్దు చేయండి. విఫలమైన లేదా రద్దైన ఆన్‌లైన్ చెల్లింపు డబ్బు సాధారణంగా అదే ఖాతాకు తిరిగి వస్తుంది. రాకపోతే ట్రాన్సాక్షన్ ID తో డిస్ట్రిబ్యూటర్ లేదా కస్టమర్ కేర్‌ను సంప్రదించండి."
+      }
+    },
+    {
+      "id": "carry_cylinder",
+      "keywords": ["roll cylinder", "lift cylinder", "connect regulator"],
+      "questions": {
+        "en": ["how to connect a new cylinder", "how to fix the regulator on a new cylinder", "can i roll the cylinder"],
+        "hi": ["नया सिलेंडर कैसे लगाएँ", "regulator kaise lagaye"],
+        "kn": ["ಹೊಸ ಸಿಲಿಂಡರ್ ಹೇಗೆ ಜೋಡಿಸುವುದು", "regulator hege haakodu"],
+        "ta": ["புதிய சிலிண்டரை எப்படி இணைப்பது", "regulator eppadi maattuvadhu"],
+        "te": ["కొత్త సిలిండర్ ఎలా అమర్చాలి", "regulator ela pettali"]
+      },
+      "answers": {
+        "en": "Make sure all burner knobs are off and there's no flame nearby. Remove the safety cap, check the rubber O-ring inside the valve is present, press the regulator down firmly until it clicks, then turn it on and check with soapy water for leaks. Don't roll or drag the cylinder; tilt and move it upright. The delivery person can do it for you.",
+        "hi": "सभी बर्नर नॉब बंद हों और पास में आग न हो। सेफ्टी कैप हटाएँ, वाल्व के अंदर रबर ओ-रिंग देखें, रेगुलेटर को क्लिक होने तक दबाएँ, फिर चालू करके साबुन के पानी से लीक जाँचें। सिलेंडर को लुढ़काएँ या घसीटें नहीं। डिलीवरी वाला भी लगा सकता है।",
+        "kn": "ಎಲ್ಲಾ ಬರ್ನರ್ ನಾಬ್ ಆಫ್ ಇರಲಿ, ಹತ್ತಿರ ಬೆಂಕಿ ಇರಬಾರದು. ಸೇಫ್ಟಿ ಕ್ಯಾಪ್ ತೆಗೆದು, ವಾಲ್ವ್ ಒಳಗೆ ರಬ್ಬರ್ O-ರಿಂಗ್ ಇದೆಯೇ ನೋಡಿ, ರೆಗ್ಯುಲೇಟರ್ ಕ್ಲಿಕ್ ಆಗುವವರೆಗೆ ಒತ್ತಿ, ಆನ್ ಮಾಡಿ ಸೋಪಿನ ನೀರಿನಿಂದ ಸೋರಿಕೆ ಪರೀಕ್ಷಿಸಿ. ಸಿಲಿಂಡರ್ ಉರುಳಿಸಬೇಡಿ.",
+        "ta": "எல்லா பர்னர் குமிழ்களும் அணைந்திருக்க வேண்டும், அருகில் தீ இருக்கக் கூடாது. பாதுகாப்பு மூடியை எடுத்து, வால்வுக்குள் ரப்பர் O-ரிங் உள்ளதா பாருங்கள், ரெகுலேட்டரை கிளிக் ஆகும் வரை அழுத்தி, ஆன் செய்து சோப்பு நீரால் கசிவு சோதியுங்கள். சிலிண்டரை உருட்ட வேண்டாம்.",
+        "te": "అన్ని బర్నర్ నాబ్‌లు ఆఫ్‌లో ఉండాలి, దగ్గర మంట ఉండకూడదు. సేఫ్టీ క్యాప్ తీసి, వాల్వ్ లోపల రబ్బరు O-రింగ్ ఉందో చూడండి, రెగ్యులేటర్‌ను క్లిక్ అయ్యే వరకు నొక్కి, ఆన్ చేసి సబ్బు నీటితో లీక్ చెక్ చేయండి. సిలిండర్‌ను దొర్లించవద్దు."
+      }
+    },
+    {
+      "id": "carbon",
+      "keywords": ["co2", "environment", "carbon footprint"],
+      "questions": {
+        "en": ["is lpg good for the environment", "carbon footprint of my cooking gas", "how much co2 does lpg produce"],
+        "hi": ["क्या एलपीजी पर्यावरण के लिए अच्छी है", "lpg pollution"],
+        "kn": ["ಎಲ್‌ಪಿಜಿ ಪರಿಸರಕ್ಕೆ ಒಳ್ಳೆಯದೇ"],
+        "ta": ["எல்பிஜி சுற்றுச்சூழலுக்கு நல்லதா"],
+        "te": ["ఎల్‌పిజి పర్యావరణానికి మంచిదా"]
+      },
+      "answers": {
+        "en": "LPG burns much cleaner indoors than firewood, coal or kerosene, which greatly reduces smoke-related illness. It is still a fossil fuel: burning 1 kg releases roughly 3 kg of CO₂, so a 14.2 kg cylinder is about 42 kg of CO₂. Saving gas with lids and pressure cookers cuts both cost and emissions.",
+        "hi": "LPG लकड़ी, कोयले या केरोसिन से कहीं साफ जलती है और घर के धुएँ से होने वाली बीमारियाँ घटाती है। फिर भी यह जीवाश्म ईंधन है: 1 किलो जलाने से लगभग 3 किलो CO₂ निकलती है, यानी 14.2 किलो सिलेंडर ≈ 42 किलो CO₂।",
+        "kn": "LPG ಸೌದೆ, ಕಲ್ಲಿದ್ದಲು ಅಥವಾ ಸೀಮೆಎಣ್ಣೆಗಿಂತ ಹೆಚ್ಚು ಸ್ವಚ್ಛವಾಗಿ ಉರಿಯುತ್ತದೆ. ಆದರೂ ಇದು ಪಳೆಯುಳಿಕೆ ಇಂಧನ: 1 ಕೆಜಿ ಉರಿದರೆ ಸುಮಾರು 3 ಕೆಜಿ CO₂, ಅಂದರೆ 14.2 ಕೆಜಿ ಸಿಲಿಂಡರ್ ≈ 42 ಕೆಜಿ CO₂.",
+        "ta": "LPG விறகு, நிலக்கரி அல்லது மண்ணெண்ணெயை விட மிகச் சுத்தமாக எரிகிறது. இருந்தாலும் இது புதைபடிவ எரிபொருள்: 1 கிலோ எரிந்தால் சுமார் 3 கிலோ CO₂, அதாவது 14.2 கிலோ சிலிண்டர் ≈ 42 கிலோ CO₂.",
+        "te": "LPG కట్టెలు, బొగ్గు లేదా కిరోసిన్ కంటే చాలా శుభ్రంగా మండుతుంది. అయినా ఇది శిలాజ ఇంధనం: 1 కిలో మండితే సుమారు 3 కిలోల CO₂, అంటే 14.2 కిలోల సిలిండర్ ≈ 42 కిలోల CO₂."
+      }
+    }
+  ]
+}

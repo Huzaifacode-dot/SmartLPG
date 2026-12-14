@@ -1,0 +1,88 @@
+{
+  "_note": "Curated, source-checked data for the LPG locator. Agencies were taken from the official IndianOil (Indane) locator listings; phone numbers are deliberately NOT stored because they could not be verified. Coordinates marked approx=true are pinned to a nearby landmark from the listed address. Re-verify before production use.",
+  "default_home": {
+    "label": "Indiranagar, Bengaluru",
+    "lat": 12.9732913,
+    "lon": 77.6404672,
+    "source": "OpenStreetMap Nominatim"
+  },
+  "emergency": [
+    {"label": "LPG emergency helpline (all oil companies, 24×7)", "value": "1906", "href": "tel:1906"},
+    {"label": "Fire", "value": "101", "href": "tel:101"},
+    {"label": "National emergency", "value": "112", "href": "tel:112"}
+  ],
+  "providers": {
+    "indane": {
+      "name": "Indane (IndianOil)",
+      "match": ["indane", "iocl", "indian oil", "indianoil"],
+      "locator_url": "https://locator.iocl.com/indane",
+      "channels": [
+        {"label": "Missed-call booking", "value": "8454955555", "href": "tel:8454955555"},
+        {"label": "IVRS / SMS booking", "value": "7718955555", "href": "tel:7718955555"},
+        {"label": "WhatsApp (send REFILL)", "value": "7588888824", "href": "https://wa.me/917588888824"}
+      ]
+    },
+    "hp": {
+      "name": "HP Gas (HPCL)",
+      "match": ["hp gas", "hpcl", "hindustan petroleum", "hp"],
+      "locator_url": "https://myhpgas.in",
+      "channels": [
+        {"label": "IVRS booking", "value": "8888823456", "href": "tel:8888823456"},
+        {"label": "Missed-call booking", "value": "9493602222", "href": "tel:9493602222"},
+        {"label": "WhatsApp", "value": "9222201122", "href": "https://wa.me/919222201122"},
+        {"label": "Customer care (toll-free)", "value": "1800 233 3555", "href": "tel:18002333555"}
+      ]
+    },
+    "bharat": {
+      "name": "Bharatgas (BPCL)",
+      "match": ["bharat", "bpcl", "bharatgas"],
+      "locator_url": "https://www.ebharatgas.com",
+      "channels": [
+        {"label": "SMS / IVRS booking", "value": "7715012345", "href": "tel:7715012345"},
+        {"label": "SMS / IVRS booking (alternate)", "value": "7718012345", "href": "tel:7718012345"}
+      ]
+    }
+  },
+  "agencies": [
+    {
+      "id": "ind-ananth",
+      "name": "Ananth Gas Agencies",
+      "brand": "indane",
+      "address": "No 3081, 6th Main Road, Indiranagar (near ESI Hospital), Bengaluru 560038",
+      "lat": 12.97306232,
+      "lon": 77.63569552,
+      "approx": false,
+      "source": "IndianOil Indane locator"
+    },
+    {
+      "id": "ind-vasant",
+      "name": "Vasant Enterprises",
+      "brand": "indane",
+      "address": "No 30, 5th Cross, 1st Stage, Indiranagar (next to Spastics Society), Bengaluru 560038",
+      "lat": 12.9807941,
+      "lon": 77.6426494,
+      "approx": true,
+      "source": "IndianOil Indane locator"
+    },
+    {
+      "id": "ind-kk",
+      "name": "K K Enterprises",
+      "brand": "indane",
+      "address": "Halasuru, Bengaluru",
+      "lat": 12.9778793,
+      "lon": 77.6246697,
+      "approx": true,
+      "source": "IndianOil Indane locator"
+    },
+    {
+      "id": "ind-giridhar",
+      "name": "Sri Giridhar Agencies",
+      "brand": "indane",
+      "address": "Museum Road, Bengaluru",
+      "lat": 12.9708511,
+      "lon": 77.6049993,
+      "approx": false,
+      "source": "IndianOil Indane locator"
+    }
+  ]
+}

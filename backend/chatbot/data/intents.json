@@ -1,0 +1,182 @@
+{
+  "greet": {
+    "examples": {
+      "en": ["hi", "hello", "hey there", "good morning", "good evening", "hello smartlpg", "hi bot"],
+      "hi": ["नमस्ते", "नमस्कार", "हैलो", "namaste", "namaskar ji", "hello bhai"],
+      "kn": ["ನಮಸ್ಕಾರ", "ಹಲೋ", "namaskara", "hello sir namaskara"],
+      "ta": ["வணக்கம்", "ஹலோ", "vanakkam", "vanakkam sir"],
+      "te": ["నమస్కారం", "హలో", "namaskaram", "hello andi"]
+    }
+  },
+  "thanks": {
+    "examples": {
+      "en": ["thanks", "thank you", "thanks a lot", "great thanks", "ok thank you", "that helped"],
+      "hi": ["धन्यवाद", "शुक्रिया", "dhanyavad", "shukriya", "thank you ji"],
+      "kn": ["ಧನ್ಯವಾದ", "ಧನ್ಯವಾದಗಳು", "dhanyavada", "thanks kano"],
+      "ta": ["நன்றி", "ரொம்ப நன்றி", "nandri", "romba nandri"],
+      "te": ["ధన్యవాదాలు", "థ్యాంక్స్", "dhanyavadalu", "chala thanks"]
+    }
+  },
+  "goodbye": {
+    "examples": {
+      "en": ["bye", "goodbye", "see you", "that's all", "exit chat", "bye bye"],
+      "hi": ["अलविदा", "फिर मिलेंगे", "bye ji", "chalo bye"],
+      "kn": ["ಹೋಗಿ ಬರುತ್ತೇನೆ", "ಬೈ", "hogi baruttene", "sari bye"],
+      "ta": ["போய் வருகிறேன்", "பை", "poittu varen", "sari bye"],
+      "te": ["వెళ్తాను", "బై", "vellostanu", "sare bye"]
+    }
+  },
+  "help": {
+    "examples": {
+      "en": ["help", "what can you do", "how can you help me", "show options", "menu", "what do you know"],
+      "hi": ["मदद", "आप क्या कर सकते हैं", "madad chahiye", "kya kya kar sakte ho", "help karo"],
+      "kn": ["ಸಹಾಯ", "ನೀವು ಏನು ಮಾಡಬಹುದು", "sahaya beku", "enu maadbahudu"],
+      "ta": ["உதவி", "நீங்கள் என்ன செய்ய முடியும்", "udhavi venum", "enna panna mudiyum"],
+      "te": ["సహాయం", "మీరు ఏమి చేయగలరు", "sahayam kavali", "em cheyagalavu"]
+    }
+  },
+  "booking_status": {
+    "examples": {
+      "en": ["when was my booking done", "booking status", "where is my cylinder", "track my order", "when did i book my cylinder", "status of my refill", "has my cylinder been dispatched", "when will my cylinder be delivered", "my booking details", "delivery status"],
+      "hi": ["मेरी बुकिंग कब हुई", "बुकिंग की स्थिति क्या है", "मेरा सिलेंडर कहाँ है", "डिलीवरी कब होगी", "booking kab hui thi", "mera cylinder kahan hai", "delivery kab hogi", "booking status batao"],
+      "kn": ["ನನ್ನ ಬುಕಿಂಗ್ ಯಾವಾಗ ಆಯಿತು", "ಬುಕಿಂಗ್ ಸ್ಥಿತಿ ಏನು", "ನನ್ನ ಸಿಲಿಂಡರ್ ಎಲ್ಲಿದೆ", "ಡೆಲಿವರಿ ಯಾವಾಗ", "booking yaavaga aaytu", "cylinder elli ide", "delivery yaavaga barutte"],
+      "ta": ["என் புக்கிங் எப்போது செய்யப்பட்டது", "புக்கிங் நிலை என்ன", "என் சிலிண்டர் எங்கே", "டெலிவரி எப்போது", "booking eppo panninen", "cylinder enga irukku", "delivery eppo varum"],
+      "te": ["నా బుకింగ్ ఎప్పుడు జరిగింది", "బుకింగ్ స్థితి ఏమిటి", "నా సిలిండర్ ఎక్కడ ఉంది", "డెలివరీ ఎప్పుడు", "booking eppudu ayindi", "cylinder ekkada undi", "delivery eppudu vastundi"]
+    }
+  },
+  "dac_code": {
+    "examples": {
+      "en": ["what is my dac code", "dac", "delivery authentication code", "tell me the delivery code", "otp for delivery", "delivery otp", "what code should i give the delivery person", "show my dac"],
+      "hi": ["मेरा डीएसी कोड क्या है", "डिलीवरी कोड बताओ", "डिलीवरी ओटीपी", "dac code kya hai", "delivery otp batao", "delivery wale ko kaunsa code dena hai"],
+      "kn": ["ನನ್ನ ಡಿಎಸಿ ಕೋಡ್ ಏನು", "ಡೆಲಿವರಿ ಕೋಡ್ ಹೇಳಿ", "ಡೆಲಿವರಿ ಒಟಿಪಿ", "dac code enu", "delivery otp heli"],
+      "ta": ["என் டிஏசி குறியீடு என்ன", "டெலிவரி குறியீடு சொல்லுங்கள்", "டெலிவரி ஓடிபி", "dac code enna", "delivery otp sollunga"],
+      "te": ["నా డిఏసి కోడ్ ఏమిటి", "డెలివరీ కోడ్ చెప్పండి", "డెలివరీ ఓటిపి", "dac code enti", "delivery otp cheppandi"]
+    }
+  },
+  "gas_left": {
+    "examples": {
+      "en": ["how much gas is left", "when will my gas run out", "gas remaining", "how many days of gas left", "when will cylinder finish", "is my cylinder almost empty", "gas level", "how long will my cylinder last"],
+      "hi": ["कितनी गैस बची है", "गैस कब खत्म होगी", "सिलेंडर कितने दिन चलेगा", "kitni gas bachi hai", "gas kab khatam hogi", "cylinder kitne din chalega"],
+      "kn": ["ಎಷ್ಟು ಗ್ಯಾಸ್ ಉಳಿದಿದೆ", "ಗ್ಯಾಸ್ ಯಾವಾಗ ಖಾಲಿಯಾಗುತ್ತದೆ", "ಸಿಲಿಂಡರ್ ಎಷ್ಟು ದಿನ ಬರುತ್ತದೆ", "eshtu gas ide", "gas yaavaga khaali aagutte"],
+      "ta": ["எவ்வளவு கேஸ் மீதம் உள்ளது", "கேஸ் எப்போது தீரும்", "சிலிண்டர் எத்தனை நாள் வரும்", "evvalavu gas irukku", "gas eppo theerum"],
+      "te": ["ఎంత గ్యాస్ మిగిలి ఉంది", "గ్యాస్ ఎప్పుడు అయిపోతుంది", "సిలిండర్ ఎన్ని రోజులు వస్తుంది", "entha gas undi", "gas eppudu aipotundi"]
+    }
+  },
+  "next_booking": {
+    "examples": {
+      "en": ["when can i book next", "when should i book my refill", "am i eligible to book", "next booking date", "when should i order a new cylinder", "can i book now"],
+      "hi": ["अगली बुकिंग कब कर सकता हूँ", "रिफिल कब बुक करना चाहिए", "agli booking kab kar sakte hain", "refill kab book karu"],
+      "kn": ["ಮುಂದಿನ ಬುಕಿಂಗ್ ಯಾವಾಗ ಮಾಡಬಹುದು", "ರೀಫಿಲ್ ಯಾವಾಗ ಬುಕ್ ಮಾಡಬೇಕು", "mundina booking yaavaga maadbahudu"],
+      "ta": ["அடுத்த புக்கிங் எப்போது செய்யலாம்", "ரீஃபில் எப்போது புக் செய்ய வேண்டும்", "adutha booking eppo pannalam"],
+      "te": ["తదుపరి బుకింగ్ ఎప్పుడు చేయవచ్చు", "రీఫిల్ ఎప్పుడు బుక్ చేయాలి", "next booking eppudu cheyochu"]
+    }
+  },
+  "book_refill": {
+    "examples": {
+      "en": ["book a refill", "book cylinder", "order a new cylinder", "i want to book gas", "please book my lpg", "book lpg now", "place a refill order"],
+      "hi": ["सिलेंडर बुक करो", "गैस बुक करनी है", "रिफिल बुक कीजिए", "cylinder book karo", "gas book karni hai", "refill book kar do"],
+      "kn": ["ಸಿಲಿಂಡರ್ ಬುಕ್ ಮಾಡಿ", "ಗ್ಯಾಸ್ ಬುಕ್ ಮಾಡಬೇಕು", "cylinder book maadi", "gas book maadbeku"],
+      "ta": ["சிலிண்டர் புக் செய்யுங்கள்", "கேஸ் புக் பண்ணனும்", "cylinder book pannunga", "gas book pannanum"],
+      "te": ["సిలిండర్ బుక్ చేయండి", "గ్యాస్ బుక్ చేయాలి", "cylinder book cheyandi", "gas book cheyali"]
+    }
+  },
+  "refill_history": {
+    "examples": {
+      "en": ["show my refill history", "past refills", "how many cylinders this year", "last refill details", "how much did i spend on gas", "previous bookings"],
+      "hi": ["पिछली रिफिल दिखाओ", "इस साल कितने सिलेंडर", "pichli refill kab hui", "gas par kitna kharcha hua"],
+      "kn": ["ಹಿಂದಿನ ರೀಫಿಲ್‌ಗಳು ತೋರಿಸಿ", "ಈ ವರ್ಷ ಎಷ್ಟು ಸಿಲಿಂಡರ್", "hindina refill thorisi"],
+      "ta": ["முந்தைய ரீஃபில்கள் காட்டு", "இந்த வருடம் எத்தனை சிலிண்டர்", "munthaiya refill kaattu"],
+      "te": ["గత రీఫిల్స్ చూపించు", "ఈ సంవత్సరం ఎన్ని సిలిండర్లు", "gatha refills chupinchu"]
+    }
+  },
+  "add_guests": {
+    "examples": {
+      "en": ["guests are coming this weekend", "4 guests coming tomorrow", "relatives visiting for 3 days", "we have guests at home", "add guests", "family function at home on sunday"],
+      "hi": ["इस वीकेंड मेहमान आ रहे हैं", "कल 4 मेहमान आएंगे", "mehmaan aa rahe hain", "kal rishtedaar aayenge", "ghar pe guests hai"],
+      "kn": ["ಈ ವೀಕೆಂಡ್ ಅತಿಥಿಗಳು ಬರುತ್ತಾರೆ", "ನಾಳೆ ನೆಂಟರು ಬರುತ್ತಾರೆ", "naale nentaru barthare", "mane ge guests bartaare"],
+      "ta": ["இந்த வார இறுதியில் விருந்தினர்கள் வருகிறார்கள்", "நாளை உறவினர்கள் வருவார்கள்", "naalai guests varanga", "veetukku sondhakkaranga varanga"],
+      "te": ["ఈ వీకెండ్ అతిథులు వస్తున్నారు", "రేపు బంధువులు వస్తారు", "repu guests vastunnaru", "intiki bandhuvulu vastunnaru"]
+    }
+  },
+  "family_away": {
+    "examples": {
+      "en": ["we are going out of town", "family is away for a week", "we will be travelling for 5 days", "going on vacation", "nobody at home this weekend", "we are going to our village"],
+      "hi": ["हम बाहर जा रहे हैं", "परिवार एक हफ्ते के लिए बाहर है", "hum 5 din ke liye gaon ja rahe hain", "ghar pe koi nahi hoga", "chhutti pe ja rahe hain"],
+      "kn": ["ನಾವು ಊರಿಗೆ ಹೋಗುತ್ತಿದ್ದೇವೆ", "ಮನೆಯಲ್ಲಿ ಯಾರೂ ಇರುವುದಿಲ್ಲ", "naavu oorige hogthidivi", "mane alli yaaru irolla"],
+      "ta": ["நாங்கள் ஊருக்குப் போகிறோம்", "வீட்டில் யாரும் இல்லை", "naanga oorukku porom", "veetla yaarum irukka maattanga"],
+      "te": ["మేము ఊరికి వెళ్తున్నాము", "ఇంట్లో ఎవరూ ఉండరు", "memu ooriki veltunnam", "intlo evaru undaru"]
+    }
+  },
+  "checkin": {
+    "examples": {
+      "en": ["i didn't cook today", "we cooked a lot today", "cooked less today", "normal cooking today", "no cooking today we ate out", "heavy cooking today"],
+      "hi": ["आज खाना नहीं बनाया", "आज बहुत खाना बनाया", "aaj khana nahi banaya", "aaj kam khana banaya", "aaj zyada cooking hui"],
+      "kn": ["ಇವತ್ತು ಅಡುಗೆ ಮಾಡಿಲ್ಲ", "ಇವತ್ತು ಜಾಸ್ತಿ ಅಡುಗೆ ಮಾಡಿದೆವು", "ivattu aduge maadilla", "ivattu kammi aduge"],
+      "ta": ["இன்று சமைக்கவில்லை", "இன்று நிறைய சமைத்தோம்", "inniku samaikkala", "inniku konjam dhaan samaichom"],
+      "te": ["ఈరోజు వంట చేయలేదు", "ఈరోజు ఎక్కువ వంట చేశాము", "ivala vanta cheyaledu", "ivala takkuva vanta"]
+    }
+  },
+  "ran_out": {
+    "examples": {
+      "en": ["my cylinder ran out", "gas finished", "cylinder is empty now", "gas got over", "the cylinder just got empty"],
+      "hi": ["गैस खत्म हो गई", "सिलेंडर खाली हो गया", "gas khatam ho gayi", "cylinder khali ho gaya"],
+      "kn": ["ಗ್ಯಾಸ್ ಖಾಲಿಯಾಯಿತು", "ಸಿಲಿಂಡರ್ ಖಾಲಿ ಆಯ್ತು", "gas khaali aaytu", "cylinder mugithu"],
+      "ta": ["கேஸ் தீர்ந்துவிட்டது", "சிலிண்டர் காலியாகிவிட்டது", "gas theerndhuduchu", "cylinder kaali aachu"],
+      "te": ["గ్యాస్ అయిపోయింది", "సిలిండర్ ఖాళీ అయింది", "gas aipoyindi", "cylinder khali ayindi"]
+    }
+  },
+  "gas_leak": {
+    "examples": {
+      "en": ["i smell gas", "gas leak", "there is a gas leakage", "smell of gas in kitchen", "cylinder is leaking", "emergency gas smell", "hissing sound from cylinder"],
+      "hi": ["गैस की बदबू आ रही है", "गैस लीक हो रही है", "gas leak ho rahi hai", "gas ki smell aa rahi hai", "cylinder leak kar raha hai"],
+      "kn": ["ಗ್ಯಾಸ್ ವಾಸನೆ ಬರುತ್ತಿದೆ", "ಗ್ಯಾಸ್ ಸೋರಿಕೆ", "gas leak aagthide", "gas vaasane barthide"],
+      "ta": ["கேஸ் வாசனை வருகிறது", "கேஸ் கசிவு", "gas leak aagudhu", "gas smell varudhu"],
+      "te": ["గ్యాస్ వాసన వస్తోంది", "గ్యాస్ లీక్ అవుతోంది", "gas leak avutondi", "gas vasana vastondi"]
+    }
+  },
+  "test_code": {
+    "examples": {
+      "en": ["is my cylinder safe", "check cylinder expiry", "what does B-27 on my cylinder mean", "cylinder test due date", "my cylinder has code A 26", "cylinder expiry code"],
+      "hi": ["सिलेंडर की एक्सपायरी कैसे देखें", "सिलेंडर पर लिखा कोड", "cylinder expiry check karo", "cylinder pe C-25 likha hai"],
+      "kn": ["ಸಿಲಿಂಡರ್ ಎಕ್ಸ್‌ಪೈರಿ ಹೇಗೆ ನೋಡುವುದು", "ಸಿಲಿಂಡರ್ ಮೇಲಿನ ಕೋಡ್", "cylinder expiry check maadi"],
+      "ta": ["சிலிண்டர் காலாவதி தேதி", "சிலிண்டர் மேல் உள்ள குறியீடு", "cylinder expiry check pannunga"],
+      "te": ["సిలిండర్ ఎక్స్‌పైరీ ఎలా చూడాలి", "సిలిండర్ మీద కోడ్", "cylinder expiry check cheyandi"]
+    }
+  },
+  "weight_check": {
+    "examples": {
+      "en": ["is my cylinder underweight", "check delivered cylinder weight", "cylinder weighs 29.1 kg is it ok", "how to check if gas is less", "delivered cylinder feels light", "weight check"],
+      "hi": ["सिलेंडर का वजन कम है क्या", "सिलेंडर का वजन कैसे चेक करें", "cylinder ka wajan kam hai", "cylinder halka lag raha hai"],
+      "kn": ["ಸಿಲಿಂಡರ್ ತೂಕ ಕಡಿಮೆ ಇದೆಯಾ", "ಸಿಲಿಂಡರ್ ತೂಕ ಪರಿಶೀಲಿಸಿ", "cylinder tooka kammi ide"],
+      "ta": ["சிலிண்டர் எடை குறைவாக உள்ளதா", "சிலிண்டர் எடை சரிபார்க்க", "cylinder edai kammiya irukku"],
+      "te": ["సిలిండర్ బరువు తక్కువగా ఉందా", "సిలిండర్ బరువు చెక్ చేయండి", "cylinder baruvu takkuva undi"]
+    }
+  },
+  "nearest_agency": {
+    "examples": {
+      "en": ["nearest gas agency", "find gas distributor near me", "where is my gas agency", "gas agency near home", "lpg dealer nearby", "locate distributor"],
+      "hi": ["नजदीकी गैस एजेंसी", "मेरे पास गैस एजेंसी कहाँ है", "paas mein gas agency", "nazdeeki gas agency batao"],
+      "kn": ["ಹತ್ತಿರದ ಗ್ಯಾಸ್ ಏಜೆನ್ಸಿ", "ಗ್ಯಾಸ್ ಏಜೆನ್ಸಿ ಎಲ್ಲಿದೆ", "hattirada gas agency elli"],
+      "ta": ["அருகில் உள்ள கேஸ் ஏஜென்சி", "கேஸ் ஏஜென்சி எங்கே", "pakkathula gas agency enga"],
+      "te": ["దగ్గరలో గ్యాస్ ఏజెన్సీ", "గ్యాస్ ఏజెన్సీ ఎక్కడ ఉంది", "daggaralo gas agency ekkada"]
+    }
+  },
+  "official_channels": {
+    "examples": {
+      "en": ["indane booking number", "hp gas whatsapp number", "bharat gas booking number", "how to book through ivrs", "customer care number", "missed call number for booking", "emergency helpline"],
+      "hi": ["इंडेन बुकिंग नंबर", "गैस बुकिंग का नंबर", "indane ka number kya hai", "customer care number batao"],
+      "kn": ["ಇಂಡೇನ್ ಬುಕಿಂಗ್ ನಂಬರ್", "ಗ್ಯಾಸ್ ಬುಕಿಂಗ್ ನಂಬರ್", "booking number heli"],
+      "ta": ["இண்டேன் புக்கிங் எண்", "கேஸ் புக்கிங் நம்பர்", "booking number sollunga"],
+      "te": ["ఇండేన్ బుకింగ్ నంబర్", "గ్యాస్ బుకింగ్ నంబర్", "booking number cheppandi"]
+    }
+  },
+  "price": {
+    "examples": {
+      "en": ["what is the refill price", "how much does a cylinder cost", "monthly gas cost", "how much am i spending on lpg", "cost per day"],
+      "hi": ["सिलेंडर की कीमत क्या है", "महीने का गैस खर्च", "cylinder ka rate kya hai", "mahine ka kharcha"],
+      "kn": ["ಸಿಲಿಂಡರ್ ಬೆಲೆ ಎಷ್ಟು", "ತಿಂಗಳ ಗ್ಯಾಸ್ ಖರ್ಚು", "cylinder bele eshtu"],
+      "ta": ["சிலிண்டர் விலை என்ன", "மாத கேஸ் செலவு", "cylinder vilai enna"],
+      "te": ["సిలిండర్ ధర ఎంత", "నెల గ్యాస్ ఖర్చు", "cylinder dhara entha"]
+    }
+  }
+}

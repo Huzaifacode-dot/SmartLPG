@@ -12,3 +12,6 @@ Thumbs.db
 desktop.ini
 .venv/
 .vercel
+
+# Trained chatbot model cache (rebuilt automatically from intents/knowledge base)
+backend/chatbot/data/nlu_model.joblib

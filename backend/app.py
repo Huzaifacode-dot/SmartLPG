@@ -462,10 +462,8 @@ def get_refills():
     })
 
 # ----------------- ONE-CLICK BOOKING & TRACKING APIs -----------------
-@app.route("/api/booking/create", methods=["POST"])
-def create_booking():
-    data = request.json or {}
-    conn = get_db_connection()
+def place_booking(conn, data):
+    """Creates a refill booking. Returns (payload, http_status). Commits on success; caller closes conn."""
     cursor = conn.cursor()
     
     # 25-Day Regulatory Lock Verification (MoPNG Inter-Booking Policy)
@@ -476,13 +474,12 @@ def create_booking():
     if last_booking and not force:
         # Check 1: Is previous order still active in transit?
         if last_booking["tracking_step"] < 5 and last_booking["status"] != "DELIVERED":
-            conn.close()
-            return jsonify({
+            return ({
                 "status": "locked",
                 "error": f"Active Refill In Progress: Booking #{last_booking['booking_id']} is currently out for delivery (Step {last_booking['tracking_step']}/5). You cannot book another refill until this one is delivered.",
                 "booking_id": last_booking["booking_id"],
                 "tracking_step": last_booking["tracking_step"]
-            }), 400
+            }, 400)
             
         # Check 2: Has 25 days elapsed since last refill booking?
         try:
@@ -494,14 +491,13 @@ def create_booking():
         if days_elapsed < 25:
             days_remaining = 25 - days_elapsed
             eligible_date = (last_date + timedelta(days=25)).strftime("%d %b %Y")
-            conn.close()
-            return jsonify({
+            return ({
                 "status": "locked",
                 "error": f"Refill Booking Locked: Regulatory guidelines require a minimum 25-day interval between cylinder bookings. Next booking allowed in {days_remaining} day(s) on {eligible_date}.",
                 "days_elapsed": days_elapsed,
                 "days_remaining": days_remaining,
                 "eligible_date": eligible_date
-            }), 400
+            }, 400)
 
     cursor.execute("SELECT * FROM user_profile LIMIT 1")
     user = cursor.fetchone()
@@ -555,13 +551,20 @@ def create_booking():
     
     cursor.execute("SELECT * FROM bookings WHERE booking_id = ?", (booking_id,))
     new_booking = dict(cursor.fetchone())
-    conn.close()
-    
-    return jsonify({
+    return ({
         "status": "success",
         "message": "Refill booked successfully!",
         "booking": new_booking
-    })
+    }, 200)
+
+@app.route("/api/booking/create", methods=["POST"])
+def create_booking():
+    conn = get_db_connection()
+    try:
+        payload, code = place_booking(conn, request.json or {})
+        return jsonify(payload), code
+    finally:
+        conn.close()
 
 @app.route("/api/booking/active", methods=["GET"])
 def get_active_booking():
@@ -926,6 +929,109 @@ def get_cylinder_cycles():
         return jsonify({"cycles": rows, "level_checks": checks})
     finally:
         conn.close()
+
+# ----------------- MULTILINGUAL ASSISTANT (offline ML, no external AI API) -----------------
+_chat_engine = None
+
+def get_chat_engine():
+    global _chat_engine
+    if _chat_engine is None:
+        from backend.chatbot.dialogue import ChatEngine
+        _chat_engine = ChatEngine(get_db_connection, place_booking, install_cylinder)
+    return _chat_engine
+
+@app.route("/api/chat", methods=["POST"])
+def chat_message():
+    data = request.json or {}
+    action = data.get("action")
+    if action not in (None, "confirm", "cancel"):
+        return jsonify({"status": "failed", "error": "action must be confirm or cancel"}), 400
+    out = get_chat_engine().handle(
+        session_id=data.get("session_id"),
+        message=data.get("message", ""),
+        lang_pref=str(data.get("lang") or "auto"),
+        action=action,
+    )
+    return jsonify(out)
+
+@app.route("/api/chat/unanswered", methods=["GET"])
+def chat_unanswered():
+    """Questions the assistant could not answer: a to-do list for growing the knowledge base."""
+    conn = get_db_connection()
+    try:
+        from backend.chatbot.dialogue import ensure_tables
+        ensure_tables(conn)
+        rows = [dict(r) for r in conn.execute("SELECT * FROM chat_unanswered ORDER BY id DESC LIMIT 100").fetchall()]
+        return jsonify({"unanswered": rows})
+    finally:
+        conn.close()
+
+# ----------------- CYLINDER SAFETY APIs -----------------
+@app.route("/api/safety/test-code", methods=["POST"])
+def safety_test_code():
+    from backend.chatbot import safety
+    try:
+        return jsonify({"status": "success", **safety.decode_test_code((request.json or {}).get("code"))})
+    except ValueError as e:
+        return jsonify({"status": "failed", "error": str(e)}), 400
+
+@app.route("/api/safety/weight-check", methods=["POST"])
+def safety_weight_check():
+    from backend.chatbot import safety
+    data = request.json or {}
+    conn = get_db_connection()
+    try:
+        prof = dict(conn.execute("SELECT cylinder_capacity FROM user_profile ORDER BY id ASC LIMIT 1").fetchone() or {})
+    finally:
+        conn.close()
+    try:
+        res = safety.weight_check(
+            data.get("gross_kg"), data.get("tare_kg"),
+            data.get("expected_kg") or prof.get("cylinder_capacity") or 14.2,
+            data.get("tolerance_kg") or safety.DEFAULT_TOLERANCE_KG,
+        )
+        return jsonify({"status": "success", **res})
+    except ValueError as e:
+        return jsonify({"status": "failed", "error": str(e)}), 400
+
+# ----------------- LPG AGENCY LOCATOR APIs -----------------
+@app.route("/api/locator/info", methods=["GET"])
+def locator_info():
+    from backend import locator
+    conn = get_db_connection()
+    try:
+        prof = dict(conn.execute("SELECT lpg_provider, distributor_name, distributor_phone FROM user_profile ORDER BY id ASC LIMIT 1").fetchone() or {})
+    finally:
+        conn.close()
+    out = locator.info(prof.get("lpg_provider", ""))
+    out["your_distributor"] = {"name": prof.get("distributor_name"), "phone": prof.get("distributor_phone")}
+    return jsonify(out)
+
+@app.route("/api/locator/nearby", methods=["GET"])
+def locator_nearby():
+    from backend import locator
+    try:
+        lat = float(request.args.get("lat"))
+        lon = float(request.args.get("lon"))
+    except (TypeError, ValueError):
+        return jsonify({"status": "failed", "error": "lat and lon are required"}), 400
+    try:
+        res = locator.nearby(lat, lon, request.args.get("radius_km", 5),
+                             brand=request.args.get("brand"),
+                             use_osm=request.args.get("osm", "1") != "0")
+        return jsonify({"status": "success", **res})
+    except ValueError as e:
+        return jsonify({"status": "failed", "error": str(e)}), 400
+
+@app.route("/api/locator/geocode", methods=["GET"])
+def locator_geocode():
+    from backend import locator
+    try:
+        return jsonify({"status": "success", "results": locator.geocode(request.args.get("q"))})
+    except ValueError as e:
+        return jsonify({"status": "failed", "error": str(e)}), 400
+    except Exception:
+        return jsonify({"status": "failed", "error": "Area search is unavailable right now. Use 'my location' or the default area."}), 503
 
 # ----------------- ALERTS & NOTIFICATIONS APIs -----------------
 @app.route("/api/alerts", methods=["GET"])

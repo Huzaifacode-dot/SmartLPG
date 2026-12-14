@@ -42,6 +42,11 @@
           <span>Dashboard</span>
         </a>
 
+        <a href="#locatorSection" class="nav-link-btn" title="Find nearby LPG agencies">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Agencies</span>
+        </a>
+
         <button type="button" class="nav-link-btn" id="openAuditReportBtn" title="Print/Export LPG Consumption &amp; Refill Audit Report">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>Audit Report</span>
@@ -459,6 +464,73 @@
     </section>
 
     <!-- SECONDARY SECTION: REFILL CONSUMPTION TREND & WHAT-IF ML SIMULATOR -->
+    <!-- NEAREST LPG AGENCY LOCATOR (OpenStreetMap + verified list) -->
+    <section class="glass-panel loc-section" id="locatorSection">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Nearest LPG Agencies</span>
+        </div>
+        <div class="loc-controls">
+          <form id="locSearchForm" class="loc-search" autocomplete="off">
+            <input type="text" id="locSearchInput" class="form-input" placeholder="Search area, e.g. Koramangala" aria-label="Search area">
+            <button type="submit" class="btn-secondary uc-btn">Search</button>
+          </form>
+          <button type="button" class="btn-primary uc-btn" id="locUseMyLocationBtn">📍 Use my location</button>
+          <select id="locBrandFilter" class="form-select loc-brand" aria-label="Filter by company">
+            <option value="all">All companies</option>
+            <option value="indane">Indane</option>
+            <option value="hp">HP Gas</option>
+            <option value="bharat">Bharatgas</option>
+          </select>
+        </div>
+      </div>
+      <div class="loc-body">
+        <div class="loc-map-wrap">
+          <div id="locMap" class="loc-map" role="region" aria-label="Map of nearby LPG agencies"></div>
+          <div class="loc-map-status" id="locStatus">Loading map…</div>
+        </div>
+        <div class="loc-side">
+          <div class="loc-origin" id="locOrigin">Showing agencies near Indiranagar, Bengaluru</div>
+          <ul class="loc-list" id="locList"></ul>
+          <div class="loc-channels" id="locChannels"></div>
+        </div>
+      </div>
+      <p class="loc-footnote">Verified agencies come from the official IndianOil locator; others come live from OpenStreetMap and may be incomplete. Always confirm with your distributor. Your location is rounded to about 1 km before any map lookup.</p>
+    </section>
+
+    <!-- CYLINDER SAFETY CHECKS -->
+    <section class="glass-panel sf-section" id="safetySection">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Cylinder Safety Checks</span>
+        </div>
+        <button type="button" class="sf-sos-btn" id="sfOpenSosBtn">⚠️ Gas leak? Emergency steps</button>
+      </div>
+      <div class="sf-grid">
+        <div class="sf-card">
+          <h3>Test-due code</h3>
+          <p class="sf-help">Find a code like <strong>B-27</strong> on one of the three metal strips around the cylinder neck. A–D is the quarter, the number is the year.</p>
+          <form id="sfTestCodeForm" class="sf-form">
+            <input type="text" id="sfTestCodeInput" class="form-input" placeholder="e.g. B-27" maxlength="5" aria-label="Test-due code">
+            <button type="submit" class="btn-primary uc-btn">Check</button>
+          </form>
+          <div class="sf-result" id="sfTestCodeResult" aria-live="polite"></div>
+        </div>
+        <div class="sf-card">
+          <h3>Delivered weight check</h3>
+          <p class="sf-help">Ask the delivery person to weigh the cylinder. Net gas = scale reading − tare (TW) stamped on the cylinder.</p>
+          <form id="sfWeightForm" class="sf-form sf-form-2">
+            <label class="sf-field"><span>Tare (TW), kg</span><input type="number" step="0.1" id="sfTareInput" class="form-input" value="15.3" required></label>
+            <label class="sf-field"><span>Scale reading, kg</span><input type="number" step="0.05" id="sfGrossInput" class="form-input" placeholder="e.g. 29.4" required></label>
+            <button type="submit" class="btn-primary uc-btn">Check</button>
+          </form>
+          <div class="sf-result" id="sfWeightResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="secondary-grid">
 
       <!-- Historical Consumption Graph -->
@@ -1512,6 +1584,53 @@
       </form>
     </div>
   </div>
+
+  <!-- LEAK EMERGENCY OVERLAY -->
+  <div class="sos-overlay" id="sosOverlay" role="alertdialog" aria-modal="true" aria-labelledby="sosTitle" hidden>
+    <div class="sos-inner">
+      <div class="sos-top">
+        <h2 id="sosTitle">⚠️ Gas leak: act now</h2>
+        <div class="sos-langs" id="sosLangs" role="group" aria-label="Language"></div>
+      </div>
+      <ol class="sos-steps" id="sosSteps"></ol>
+      <div class="sos-actions">
+        <a class="sos-call" href="tel:1906">📞 Call 1906 <small>LPG emergency</small></a>
+        <a class="sos-call sos-call-alt" href="tel:101">🚒 Fire 101</a>
+        <a class="sos-call sos-call-alt" href="tel:112">🆘 112</a>
+      </div>
+      <button type="button" class="sos-close" id="sosCloseBtn">I'm safe: close</button>
+    </div>
+  </div>
+
+  <!-- MULTILINGUAL ASSISTANT (works offline, no external AI) -->
+  <button type="button" class="chat-fab" id="chatFab" aria-label="Open SmartLPG assistant" aria-expanded="false" aria-controls="chatPanel">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+  <section class="chat-panel" id="chatPanel" aria-label="SmartLPG assistant" hidden>
+    <header class="chat-head">
+      <div class="chat-title">
+        <strong>SmartLPG Assistant</strong>
+        <span class="chat-sub">24×7 · EN · हिं · ಕನ್ನಡ · தமிழ் · తెలుగు</span>
+      </div>
+      <select id="chatLang" class="chat-lang" aria-label="Reply language">
+        <option value="auto">Auto</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+        <option value="ta">தமிழ்</option>
+        <option value="te">తెలుగు</option>
+      </select>
+      <button type="button" class="chat-icon-btn" id="chatSpeakToggle" aria-pressed="false" title="Read replies aloud">🔈</button>
+      <button type="button" class="chat-icon-btn" id="chatCloseBtn" aria-label="Close assistant">✕</button>
+    </header>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <div class="chat-chips" id="chatChips"></div>
+    <form class="chat-input-row" id="chatForm" autocomplete="off">
+      <button type="button" class="chat-icon-btn chat-mic" id="chatMicBtn" title="Speak" aria-label="Speak your question">🎤</button>
+      <input type="text" id="chatInput" class="chat-input" placeholder="Ask anything about your gas…" maxlength="500" aria-label="Message">
+      <button type="submit" class="chat-send" aria-label="Send">➤</button>
+    </form>
+  </section>
 
   <script src="/static/js/app.js"></script>
 </body>

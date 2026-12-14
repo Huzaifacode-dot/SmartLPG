@@ -30,6 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initAuthHandlers();
   checkAuthStatus();
   initUsageCalendar();
+  initAssistant();
+  initLocator();
+  initSafetyChecks();
   
   // Refresh cylinder telemetry every 15 seconds
   setInterval(refreshTelemetry, 15000);
@@ -1965,6 +1968,500 @@ function initUsageCalendar() {
       await Promise.all([ucRefreshAll(), fetchIoTTelemetry(), fetchRefillHistory()]);
     } catch (err) {
       showToast(`❌ ${err.message}`);
+    }
+  });
+}
+
+
+/* =====================================================================
+   MULTILINGUAL ASSISTANT (offline ML backend, no external AI API)
+   ===================================================================== */
+const chatState = {
+  sessionId: sessionStorage.getItem('smartlpg_chat_sid') || null,
+  lang: localStorage.getItem('smartlpg_chat_lang') || 'auto',
+  replyLang: 'en',
+  speak: localStorage.getItem('smartlpg_chat_speak') === '1',
+  started: false,
+  busy: false,
+  recognizer: null,
+  listening: false,
+  warnedNoVoice: {}
+};
+
+function initAssistant() {
+  const fab = document.getElementById('chatFab');
+  const panel = document.getElementById('chatPanel');
+  if (!fab || !panel) return;
+  const langSel = document.getElementById('chatLang');
+  const speakBtn = document.getElementById('chatSpeakToggle');
+  langSel.value = chatState.lang;
+  speakBtn.setAttribute('aria-pressed', String(chatState.speak));
+  speakBtn.textContent = chatState.speak ? '🔊' : '🔈';
+
+  fab.addEventListener('click', () => toggleChat());
+  document.getElementById('chatCloseBtn').addEventListener('click', () => toggleChat(false));
+  langSel.addEventListener('change', () => {
+    chatState.lang = langSel.value;
+    localStorage.setItem('smartlpg_chat_lang', chatState.lang);
+    if (chatState.lang !== 'auto') sendChat('', null, true);
+  });
+  speakBtn.addEventListener('click', () => {
+    chatState.speak = !chatState.speak;
+    localStorage.setItem('smartlpg_chat_speak', chatState.speak ? '1' : '0');
+    speakBtn.setAttribute('aria-pressed', String(chatState.speak));
+    speakBtn.textContent = chatState.speak ? '🔊' : '🔈';
+    if (!chatState.speak && window.speechSynthesis) speechSynthesis.cancel();
+  });
+  document.getElementById('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    sendChat(text);
+  });
+  initVoiceInput();
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden && document.getElementById('sosOverlay').hidden) toggleChat(false);
+  });
+}
+
+function toggleChat(force) {
+  const panel = document.getElementById('chatPanel');
+  const fab = document.getElementById('chatFab');
+  const open = force === undefined ? panel.hidden : force;
+  panel.hidden = !open;
+  fab.setAttribute('aria-expanded', String(open));
+  if (open) {
+    if (!chatState.started) { chatState.started = true; sendChat('', null, true); }
+    setTimeout(() => document.getElementById('chatInput').focus(), 50);
+  }
+}
+
+function chatAddMessage(role, text, opts = {}) {
+  const log = document.getElementById('chatLog');
+  const el = document.createElement('div');
+  el.className = `chat-msg ${role}` + (opts.cls ? ` ${opts.cls}` : '');
+  el.textContent = text;
+  if (opts.lang) el.lang = opts.lang;
+  if (opts.buttons && opts.buttons.length) {
+    const row = document.createElement('div');
+    row.className = 'chat-btns';
+    opts.buttons.forEach(b => {
+      let node;
+      if (b.href && /^(tel:|https:\/\/wa\.me\/)/.test(b.href)) {
+        node = document.createElement('a');
+        node.href = b.href;
+        if (b.href.startsWith('https:')) { node.target = '_blank'; node.rel = 'noopener'; }
+      } else if (b.action) {
+        node = document.createElement('button');
+        node.type = 'button';
+        node.addEventListener('click', () => {
+          row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+          sendChat('', b.action);
+        });
+      } else { return; }
+      node.textContent = b.label;
+      if (b.style) node.classList.add(b.style);
+      row.appendChild(node);
+    });
+    el.appendChild(row);
+  }
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+  return el;
+}
+
+function renderChatChips(chips) {
+  const box = document.getElementById('chatChips');
+  box.innerHTML = '';
+  (chips || []).forEach(label => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.addEventListener('click', () => sendChat(label));
+    box.appendChild(b);
+  });
+}
+
+async function sendChat(text, action = null, silentUser = false) {
+  if (chatState.busy) return;
+  chatState.busy = true;
+  if (text && !silentUser) chatAddMessage('user', text);
+  const typing = chatAddMessage('bot', '…', { cls: 'typing' });
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: chatState.sessionId, message: text, lang: chatState.lang, action })
+    });
+    const data = await res.json();
+    typing.remove();
+    if (!res.ok) throw new Error(data.error || 'Assistant unavailable');
+    chatState.sessionId = data.session_id;
+    sessionStorage.setItem('smartlpg_chat_sid', data.session_id);
+    chatState.replyLang = data.lang || 'en';
+    const cls = data.emergency ? 'emergency' : (data.warning ? 'warning' : '');
+    chatAddMessage('bot', data.reply, { cls, buttons: data.buttons, lang: data.speech_lang });
+    renderChatChips(data.quick_replies);
+    if (chatState.speak && !data.sensitive) speakText(data.reply, data.speech_lang);
+    handleChatSideEffects(data);
+  } catch (err) {
+    typing.remove();
+    chatAddMessage('bot', 'Sorry, I could not reach the SmartLPG server. For a gas leak call 1906.', { cls: 'warning' });
+  } finally {
+    chatState.busy = false;
+  }
+}
+
+function handleChatSideEffects(data) {
+  const ui = data.ui || {};
+  if (ui.open === 'leak_sos') openSos(data.lang);
+  if (ui.open === 'locator') {
+    const sec = document.getElementById('locatorSection');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ensureLocatorStarted();
+  }
+  const refresh = data.refresh || [];
+  const jobs = [];
+  if (refresh.includes('cylinder')) jobs.push(fetchCylinderStatus());
+  if (refresh.includes('calendar')) jobs.push(fetchUsageCalendar());
+  if (refresh.includes('alerts')) jobs.push(fetchAlerts());
+  if (refresh.includes('booking')) jobs.push(fetchActiveBooking());
+  Promise.allSettled(jobs);
+}
+
+function speakText(text, langCode) {
+  if (!('speechSynthesis' in window)) return;
+  const voices = speechSynthesis.getVoices();
+  const prefix = (langCode || 'en-IN').slice(0, 2);
+  const voice = voices.find(v => v.lang === langCode) || voices.find(v => v.lang && v.lang.startsWith(prefix));
+  if (!voice && prefix !== 'en') {
+    if (!chatState.warnedNoVoice[prefix]) {
+      chatState.warnedNoVoice[prefix] = true;
+      showToast('No read-aloud voice for this language is installed on this device.');
+    }
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[⚠️✓]/g, ''));
+  u.lang = langCode || 'en-IN';
+  if (voice) u.voice = voice;
+  u.rate = 0.98;
+  speechSynthesis.speak(u);
+}
+
+function initVoiceInput() {
+  const mic = document.getElementById('chatMicBtn');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { mic.hidden = true; return; }
+  const codes = { en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN', ta: 'ta-IN', te: 'te-IN' };
+  mic.addEventListener('click', () => {
+    if (chatState.listening && chatState.recognizer) { chatState.recognizer.stop(); return; }
+    const rec = new SR();
+    const lang = chatState.lang !== 'auto' ? chatState.lang : chatState.replyLang;
+    rec.lang = codes[lang] || 'en-IN';
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    const input = document.getElementById('chatInput');
+    rec.onstart = () => { chatState.listening = true; mic.classList.add('listening'); };
+    rec.onresult = (ev) => {
+      const t = Array.from(ev.results).map(r => r[0].transcript).join(' ');
+      input.value = t;
+      if (ev.results[ev.results.length - 1].isFinal) {
+        input.value = '';
+        sendChat(t.trim());
+      }
+    };
+    rec.onerror = (ev) => {
+      if (ev.error === 'not-allowed') showToast('Microphone permission was denied.');
+      else if (ev.error !== 'no-speech' && ev.error !== 'aborted') showToast('Voice input is unavailable right now.');
+    };
+    rec.onend = () => { chatState.listening = false; mic.classList.remove('listening'); };
+    chatState.recognizer = rec;
+    try { rec.start(); } catch (e) { /* already started */ }
+  });
+}
+
+/* =====================================================================
+   LEAK SOS OVERLAY
+   ===================================================================== */
+const SOS_STEPS = {
+  en: ['Turn the regulator OFF.', 'Do NOT switch any lights or fans on or off. Do not light a flame or use a lighter.', 'Open all doors and windows.', 'Get everyone out of the house.', 'From outside, call the LPG emergency helpline 1906.'],
+  hi: ['रेगुलेटर बंद करें।', 'कोई भी लाइट या पंखे का स्विच चालू/बंद न करें। आग या लाइटर न जलाएँ।', 'सभी दरवाज़े और खिड़कियाँ खोलें।', 'सबको घर से बाहर निकालें।', 'बाहर से LPG इमरजेंसी हेल्पलाइन 1906 पर कॉल करें।'],
+  kn: ['ರೆಗ್ಯುಲೇಟರ್ ಆಫ್ ಮಾಡಿ.', 'ಯಾವುದೇ ಲೈಟ್ ಅಥವಾ ಫ್ಯಾನ್ ಸ್ವಿಚ್ ಆನ್/ಆಫ್ ಮಾಡಬೇಡಿ. ಬೆಂಕಿ ಅಥವಾ ಲೈಟರ್ ಹಚ್ಚಬೇಡಿ.', 'ಎಲ್ಲಾ ಬಾಗಿಲು ಮತ್ತು ಕಿಟಕಿಗಳನ್ನು ತೆರೆಯಿರಿ.', 'ಎಲ್ಲರನ್ನೂ ಮನೆಯಿಂದ ಹೊರಗೆ ಕರೆದೊಯ್ಯಿರಿ.', 'ಹೊರಗಿನಿಂದ LPG ತುರ್ತು ಸಹಾಯವಾಣಿ 1906 ಗೆ ಕರೆ ಮಾಡಿ.'],
+  ta: ['ரெகுலேட்டரை அணையுங்கள்.', 'எந்த விளக்கு அல்லது மின்விசிறி சுவிட்சையும் ஆன்/ஆஃப் செய்யாதீர்கள். தீ அல்லது லைட்டர் பற்றவைக்காதீர்கள்.', 'எல்லா கதவுகளையும் ஜன்னல்களையும் திறங்கள்.', 'அனைவரையும் வீட்டை விட்டு வெளியே அழைத்துச் செல்லுங்கள்.', 'வெளியிலிருந்து LPG அவசர உதவி எண் 1906 ஐ அழையுங்கள்.'],
+  te: ['రెగ్యులేటర్ ఆఫ్ చేయండి.', 'ఏ లైట్ లేదా ఫ్యాన్ స్విచ్‌నూ ఆన్/ఆఫ్ చేయవద్దు. మంట లేదా లైటర్ వెలిగించవద్దు.', 'అన్ని తలుపులు, కిటికీలు తెరవండి.', 'అందరినీ ఇంటి నుండి బయటకు తీసుకెళ్లండి.', 'బయట నుండి LPG అత్యవసర హెల్ప్‌లైన్ 1906 కి కాల్ చేయండి.']
+};
+const SOS_LANG_LABELS = { en: 'English', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', ta: 'தமிழ்', te: 'తెలుగు' };
+let sosReturnFocus = null;
+
+function renderSos(lang) {
+  const steps = SOS_STEPS[lang] || SOS_STEPS.en;
+  const ol = document.getElementById('sosSteps');
+  ol.innerHTML = '';
+  ol.lang = lang;
+  steps.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+  document.querySelectorAll('#sosLangs button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+}
+
+function openSos(lang) {
+  const ov = document.getElementById('sosOverlay');
+  const langs = document.getElementById('sosLangs');
+  if (!langs.childElementCount) {
+    Object.entries(SOS_LANG_LABELS).forEach(([code, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.lang = code; b.textContent = label;
+      b.addEventListener('click', () => renderSos(code));
+      langs.appendChild(b);
+    });
+  }
+  renderSos(SOS_STEPS[lang] ? lang : 'en');
+  sosReturnFocus = document.activeElement;
+  ov.hidden = false;
+  document.getElementById('sosCloseBtn').focus();
+}
+
+function closeSos() {
+  document.getElementById('sosOverlay').hidden = true;
+  if (sosReturnFocus && sosReturnFocus.focus) sosReturnFocus.focus();
+}
+
+/* =====================================================================
+   NEAREST AGENCY LOCATOR (Leaflet + OpenStreetMap, loaded on demand)
+   ===================================================================== */
+const locState = { started: false, map: null, home: null, homeMarker: null, markers: {}, agencies: [], info: null, reqId: 0 };
+
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (locState.leafletPromise) return locState.leafletPromise;
+  locState.leafletPromise = new Promise((resolve, reject) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = () => resolve(window.L);
+    js.onerror = () => reject(new Error('Leaflet failed to load'));
+    document.head.appendChild(js);
+  });
+  return locState.leafletPromise;
+}
+
+function initLocator() {
+  const sec = document.getElementById('locatorSection');
+  if (!sec) return;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); ensureLocatorStarted(); }
+    }, { rootMargin: '300px' });
+    io.observe(sec);
+  } else {
+    ensureLocatorStarted();
+  }
+  document.getElementById('locUseMyLocationBtn').addEventListener('click', locUseMyLocation);
+  document.getElementById('locBrandFilter').addEventListener('change', renderLocatorResults);
+  document.getElementById('locSearchForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = document.getElementById('locSearchInput').value.trim();
+    if (q.length < 3) { showToast('Type at least 3 characters of an area.'); return; }
+    setLocStatus('Searching area…');
+    try {
+      const res = await fetch(`/api/locator/geocode?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (!res.ok || !data.results || !data.results.length) throw new Error(data.error || 'Area not found');
+      const r = data.results[0];
+      locLoad(r.lat, r.lon, r.label.split(',').slice(0, 3).join(','));
+    } catch (err) {
+      setLocStatus('');
+      showToast(err.message || 'Area search failed');
+    }
+  });
+}
+
+function setLocStatus(text) { const el = document.getElementById('locStatus'); if (el) el.textContent = text; }
+
+async function ensureLocatorStarted() {
+  if (locState.started) return;
+  locState.started = true;
+  try {
+    locState.info = await (await fetch('/api/locator/info')).json();
+    renderChannels();
+  } catch (e) { locState.info = { default_home: { lat: 12.9732913, lon: 77.6404672, label: 'Indiranagar, Bengaluru' } }; }
+  try {
+    const L = await loadLeaflet();
+    const h = locState.info.default_home;
+    locState.map = L.map('locMap', { scrollWheelZoom: false }).setView([h.lat, h.lon], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(locState.map);
+  } catch (e) {
+    document.getElementById('locMap').innerHTML = '<div class="loc-empty" style="padding:16px">Map could not load (offline?). The agency list still works.</div>';
+  }
+  const h = locState.info.default_home;
+  locLoad(h.lat, h.lon, h.label);
+}
+
+function locUseMyLocation() {
+  if (!navigator.geolocation) { showToast('Location is not available in this browser.'); return; }
+  setLocStatus('Getting your location…');
+  navigator.geolocation.getCurrentPosition(
+    pos => locLoad(pos.coords.latitude, pos.coords.longitude, 'your current location'),
+    () => { setLocStatus(''); showToast('Location permission denied. Showing the default area.'); },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+  );
+}
+
+async function locLoad(lat, lon, label) {
+  ensureLocatorStarted();
+  const req = ++locState.reqId;
+  locState.home = { lat, lon, label };
+  document.getElementById('locOrigin').textContent = `Showing agencies within 5 km of ${label}`;
+  if (locState.map && window.L) {
+    locState.map.setView([lat, lon], 14);
+    if (locState.homeMarker) locState.homeMarker.remove();
+    locState.homeMarker = L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<div class="loc-pin home"></div>', iconSize: [18, 18] }), title: 'Home' })
+      .addTo(locState.map).bindPopup('Home / search point');
+  }
+  const base = `/api/locator/nearby?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius_km=5`;
+  // 1) verified list instantly, 2) add live OpenStreetMap results when they arrive
+  try {
+    const quick = await (await fetch(base + '&osm=0')).json();
+    if (req !== locState.reqId) return;
+    locState.agencies = quick.agencies || [];
+    renderLocatorResults();
+    setLocStatus('Searching OpenStreetMap for more…');
+    const full = await (await fetch(base)).json();
+    if (req !== locState.reqId) return;
+    if (full.osm && full.osm.used) {
+      locState.agencies = full.agencies || [];
+      renderLocatorResults();
+      const extra = locState.agencies.filter(a => !a.verified).length;
+      setLocStatus(extra ? `${extra} more from OpenStreetMap` : 'No extra LPG shops mapped on OpenStreetMap here');
+    } else {
+      setLocStatus((full.osm && full.osm.error) || 'Showing verified list');
+    }
+    setTimeout(() => { if (req === locState.reqId) setLocStatus(''); }, 6000);
+  } catch (e) {
+    setLocStatus('Could not load agencies.');
+  }
+}
+
+function renderLocatorResults() {
+  const brand = document.getElementById('locBrandFilter').value;
+  const list = document.getElementById('locList');
+  const items = locState.agencies.filter(a => brand === 'all' || a.brand === brand);
+  Object.values(locState.markers).forEach(m => m.remove());
+  locState.markers = {};
+  list.innerHTML = '';
+  if (!items.length) {
+    list.innerHTML = '<li class="loc-empty">No agencies found within 5 km for this filter. Try the official locator links below.</li>';
+    return;
+  }
+  const brandNames = { indane: 'Indane', hp: 'HP Gas', bharat: 'Bharatgas', other: 'LPG' };
+  items.forEach(a => {
+    const li = document.createElement('li');
+    li.className = 'loc-item';
+    li.tabIndex = 0;
+    li.innerHTML = `
+      <div class="loc-item-top"><span class="loc-item-name">${escapeHtml(a.name)}</span><span class="loc-item-dist">${a.distance_km} km</span></div>
+      ${a.address ? `<div class="loc-item-addr">${escapeHtml(a.address)}${a.approx ? ' (pin approximate)' : ''}</div>` : ''}
+      <div class="loc-item-meta">
+        <span class="loc-badge brand-${escapeHtml(a.brand)}">${brandNames[a.brand] || 'LPG'}</span>
+        ${a.verified ? '<span class="loc-badge verified">✓ Verified</span>' : '<span class="loc-badge">OpenStreetMap</span>'}
+        ${a.phone ? `<a href="tel:${escapeHtml(a.phone.replace(/\s/g, ''))}">${escapeHtml(a.phone)}</a>` : ''}
+        <a href="${escapeHtml(a.directions_url)}" target="_blank" rel="noopener">Directions</a>
+        ${a.locator_url ? `<a href="${escapeHtml(a.locator_url)}" target="_blank" rel="noopener">Official page</a>` : ''}
+      </div>`;
+    const focus = () => {
+      list.querySelectorAll('.loc-item').forEach(x => x.classList.remove('active'));
+      li.classList.add('active');
+      const m = locState.markers[a.id];
+      if (m && locState.map) { locState.map.setView(m.getLatLng(), 16); m.openPopup(); }
+    };
+    li.addEventListener('click', (e) => { if (e.target.tagName !== 'A') focus(); });
+    li.addEventListener('keydown', (e) => { if (e.key === 'Enter') focus(); });
+    list.appendChild(li);
+    if (locState.map && window.L) {
+      const m = L.marker([a.lat, a.lon], { icon: L.divIcon({ className: '', html: `<div class="loc-pin ${escapeHtml(a.brand)}"></div>`, iconSize: [14, 14] }), title: a.name })
+        .addTo(locState.map)
+        .bindPopup(`<strong>${escapeHtml(a.name)}</strong><br>${a.distance_km} km${a.address ? '<br>' + escapeHtml(a.address) : ''}`);
+      locState.markers[a.id] = m;
+    }
+  });
+}
+
+function renderChannels() {
+  const box = document.getElementById('locChannels');
+  const info = locState.info;
+  if (!box || !info || !info.your_provider) return;
+  const p = info.your_provider;
+  const row = c => `<li><span>${escapeHtml(c.label)}</span><a href="${escapeHtml(c.href)}" ${c.href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${escapeHtml(c.value)}</a></li>`;
+  const dist = info.your_distributor && info.your_distributor.name
+    ? `<li><span>Your distributor: ${escapeHtml(info.your_distributor.name)}</span>${info.your_distributor.phone ? `<a href="tel:${escapeHtml(info.your_distributor.phone.replace(/\s/g, ''))}">${escapeHtml(info.your_distributor.phone)}</a>` : ''}</li>` : '';
+  box.innerHTML = `
+    <h4>Book with ${escapeHtml(p.name)}</h4>
+    <ul>${dist}${p.channels.map(row).join('')}</ul>
+    <h4>Emergency</h4>
+    <ul>${(info.emergency || []).map(row).join('')}</ul>
+    ${p.locator_url ? `<a href="${escapeHtml(p.locator_url)}" target="_blank" rel="noopener">Official ${escapeHtml(p.name)} distributor locator ↗</a>` : ''}`;
+}
+
+/* =====================================================================
+   CYLINDER SAFETY CHECKS
+   ===================================================================== */
+function initSafetyChecks() {
+  const sos = document.getElementById('sfOpenSosBtn');
+  if (sos) sos.addEventListener('click', () => openSos(chatState.lang !== 'auto' ? chatState.lang : 'en'));
+  const closeBtn = document.getElementById('sosCloseBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeSos);
+  document.addEventListener('keydown', (e) => {
+    const ov = document.getElementById('sosOverlay');
+    if (e.key === 'Escape' && ov && !ov.hidden) closeSos();
+  });
+
+  const quarters = { A: 'Jan–Mar', B: 'Apr–Jun', C: 'Jul–Sep', D: 'Oct–Dec' };
+  const tcForm = document.getElementById('sfTestCodeForm');
+  if (tcForm) tcForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const out = document.getElementById('sfTestCodeResult');
+    try {
+      const d = await ucPostJson('/api/safety/test-code', { code: document.getElementById('sfTestCodeInput').value });
+      const period = `${quarters[d.letter]} ${d.year}`;
+      const msg = {
+        ok: `✓ ${d.code}: next safety test due ${period}. This cylinder is within its test period.`,
+        soon: `${d.code}: safety test due soon (${period}). Safe to use; mention it to your distributor at the next refill.`,
+        overdue: `⚠️ ${d.code}: test was due ${period}, so it's overdue. Don't accept this cylinder at delivery; ask for another or report it to your distributor.`
+      }[d.status];
+      out.className = 'sf-result ' + ({ ok: 'ok', soon: 'warn', overdue: 'bad' }[d.status]);
+      out.textContent = msg + (d.plausible ? '' : ' (This year looks unusually far ahead; please re-check the code.)');
+    } catch (err) {
+      out.className = 'sf-result warn';
+      out.textContent = err.message;
+    }
+  });
+
+  const wForm = document.getElementById('sfWeightForm');
+  if (wForm) wForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const out = document.getElementById('sfWeightResult');
+    try {
+      const d = await ucPostJson('/api/safety/weight-check', {
+        tare_kg: parseFloat(document.getElementById('sfTareInput').value),
+        gross_kg: parseFloat(document.getElementById('sfGrossInput').value)
+      });
+      if (d.within_tolerance) {
+        out.className = 'sf-result ok';
+        out.textContent = `✓ Net gas ${d.net_kg} kg (expected ${d.expected_kg} kg). Within tolerance.`;
+      } else {
+        out.className = 'sf-result bad';
+        out.textContent = `⚠️ Net gas ${d.net_kg} kg: ${d.short_g} g short of ${d.expected_kg} kg (commonly cited tolerance: ${d.tolerance_g} g). Ask for a re-weigh in front of you, note the weight, date and time, and request a replacement or complain to your distributor.`;
+      }
+    } catch (err) {
+      out.className = 'sf-result warn';
+      out.textContent = err.message;
     }
   });
 }
