@@ -106,6 +106,11 @@ def clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
 
+def confidence_from_range(p10, p50, p90):
+    """Display score (50-99): high when the P10-P90 range is narrow. Not a measured accuracy."""
+    return int(round(clamp(100 - 50 * (p90 - p10) / max(1.0, p50), 50, 99)))
+
+
 def festival_catalog(today=None):
     today = today or date.today()
     out = []
@@ -495,8 +500,7 @@ def build_analytics(conn, now=None):
     avg_rate = remaining / days_remaining if days_remaining > 0 else hh.rate
     today_burn = hh.burn_on(now.date())[0]
 
-    spread = (p90 - p10) / max(1.0, p50)
-    confidence = int(round(clamp(100 - 50 * spread, 50, 99)))
+    confidence = confidence_from_range(p10, p50, p90)
 
     cost_per_kg = price / capacity if capacity else 60.0
     daily_cost = round(avg_rate * cost_per_kg, 2)

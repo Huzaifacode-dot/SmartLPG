@@ -827,7 +827,7 @@ function setupWhatIfSimulator() {
         setTxt('simResultLongevity', `~${data.estimated_cylinder_life_days} Days`);
         setTxt('simResultDailyCost', `₹${data.daily_cost_inr}/d`);
         setTxt('simResultMonthly', `₹${data.monthly_cost_inr} / Mo`);
-        setTxt('simConfidenceBadge', `🎯 ${data.confidence_score || 97}% Confidence`);
+        setTxt('simConfidenceBadge', `🎯 ${data.confidence_score}% Confidence`);
       } catch (err) {
         console.error('Error querying what-if ML model:', err);
       }
@@ -996,6 +996,7 @@ function populateAndOpenAuditReport() {
   setTxt('reportDaysRemaining', `${currentCylinder.days_remaining} Days`);
   setTxt('reportDailyBurn', `${currentCylinder.daily_burn_rate_kg} kg/d`);
   
+  setTxt('reportConfidence', `${currentCylinder.confidence_score}%`);
   setTxt('reportDepletionDate', currentCylinder.depletion_date_formatted || currentCylinder.depletion_date);
   setTxt('reportBookingDate', currentCylinder.recommended_booking_date_formatted || currentCylinder.recommended_booking_date);
   
@@ -2121,6 +2122,10 @@ function handleChatSideEffects(data) {
     const sec = document.getElementById('locatorSection');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     ensureLocatorStarted();
+    if (ui.brand) {
+      document.getElementById('locBrandFilter').value = ui.brand;
+      renderLocatorResults();
+    }
   }
   const refresh = data.refresh || [];
   const jobs = [];
@@ -2338,7 +2343,7 @@ async function locLoad(lat, lon, label) {
     if (full.osm && full.osm.used) {
       locState.agencies = full.agencies || [];
       renderLocatorResults();
-      const extra = locState.agencies.filter(a => !a.verified).length;
+      const extra = locState.agencies.filter(a => String(a.id).startsWith('osm-')).length;
       setLocStatus(extra ? `${extra} more from OpenStreetMap` : 'No extra LPG shops mapped on OpenStreetMap here');
     } else {
       setLocStatus((full.osm && full.osm.error) || 'Showing verified list');
@@ -2357,7 +2362,8 @@ function renderLocatorResults() {
   locState.markers = {};
   list.innerHTML = '';
   if (!items.length) {
-    list.innerHTML = '<li class="loc-empty">No agencies found within 5 km for this filter. Try the official locator links below.</li>';
+    const p = ((locState.info && locState.info.providers) || {})[brand];
+    list.innerHTML = `<li class="loc-empty">No ${p ? escapeHtml(p.name) : 'LPG'} agency is listed near this area yet.${p && p.locator_url ? ` <a href="${escapeHtml(p.locator_url)}" target="_blank" rel="noopener">Search on the official ${escapeHtml(p.name)} site ↗</a>` : ''}</li>`;
     return;
   }
   const brandNames = { indane: 'Indane', hp: 'HP Gas', bharat: 'Bharatgas', other: 'LPG' };
@@ -2370,7 +2376,8 @@ function renderLocatorResults() {
       ${a.address ? `<div class="loc-item-addr">${escapeHtml(a.address)}${a.approx ? ' (pin approximate)' : ''}</div>` : ''}
       <div class="loc-item-meta">
         <span class="loc-badge brand-${escapeHtml(a.brand)}">${brandNames[a.brand] || 'LPG'}</span>
-        ${a.verified ? '<span class="loc-badge verified">✓ Verified</span>' : '<span class="loc-badge">OpenStreetMap</span>'}
+        ${a.verified ? '<span class="loc-badge verified">✓ Verified</span>' : `<span class="loc-badge" title="Source: ${escapeHtml(a.source || '')}">${a.source === 'OpenStreetMap' ? 'OpenStreetMap' : 'Directory listing, call first'}</span>`}
+        ${a.outside_radius ? '<span class="loc-badge">Outside 5 km</span>' : ''}
         ${a.phone ? `<a href="tel:${escapeHtml(a.phone.replace(/\s/g, ''))}">${escapeHtml(a.phone)}</a>` : ''}
         <a href="${escapeHtml(a.directions_url)}" target="_blank" rel="noopener">Directions</a>
         ${a.locator_url ? `<a href="${escapeHtml(a.locator_url)}" target="_blank" rel="noopener">Official page</a>` : ''}
@@ -2391,6 +2398,13 @@ function renderLocatorResults() {
       locState.markers[a.id] = m;
     }
   });
+  // Keep every listed agency in view, so choosing a company never leaves an empty map
+  const pins = Object.values(locState.markers).map(m => m.getLatLng());
+  if (pins.length && locState.map) {
+    if (locState.home) pins.push(L.latLng(locState.home.lat, locState.home.lon));
+    locState.map.invalidateSize({ animate: false });
+    locState.map.fitBounds(L.latLngBounds(pins), { padding: [30, 30], maxZoom: 15, animate: false });
+  }
 }
 
 function renderChannels() {

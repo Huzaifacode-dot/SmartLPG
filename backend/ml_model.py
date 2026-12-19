@@ -279,7 +279,6 @@ def compute_refill_analytics(current_gas_kg, burn_rate_kg_per_day, lead_time_day
         "alert_message": alert_msg,
         "refill_needed": refill_needed,
         "estimated_full_cycle_days": round(cylinder_capacity / burn_rate_kg_per_day, 1),
-        "confidence_score": 97,
         "refill_price_inr": refill_price_inr,
         "daily_cost_inr": daily_cost_inr,
         "weekly_cost_inr": weekly_cost_inr,

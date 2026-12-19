@@ -11,6 +11,8 @@ from datetime import datetime, timedelta
 from flask import Flask, request, jsonify, render_template, send_from_directory
 from flask_cors import CORS
 
+from werkzeug.security import check_password_hash, generate_password_hash
+
 from backend.database import get_db_connection, init_db
 from backend.ml_model import predict_consumption, predict_multi_factor_consumption, compute_refill_analytics
 from backend.iot_simulator import IoTSimulator
@@ -248,28 +250,12 @@ def auth_login():
         cursor.execute("SELECT * FROM users WHERE email = ? OR consumer_number = ?", (identifier, identifier))
         user_row = cursor.fetchone()
 
-        if not user_row:
-            cursor.execute("SELECT * FROM user_profile WHERE consumer_number = ? OR email = ?", (identifier, identifier))
-            prof = cursor.fetchone()
-            if prof and (password == "smartlpg123" or password == "admin"):
-                user_dict = {
-                    "id": prof["id"],
-                    "full_name": prof["primary_name"],
-                    "email": prof["email"],
-                    "phone": prof["phone"],
-                    "consumer_number": prof["consumer_number"],
-                    "lpg_provider": prof["lpg_provider"]
-                }
-                conn.close()
-                return jsonify({"status": "success", "message": "Login successful!", "user": user_dict})
+        # Same reply for an unknown account and a wrong password, so accounts cannot be guessed
+        if not user_row or not check_password_hash(user_row["password"], password):
             conn.close()
-            return jsonify({"status": "failed", "error": "Invalid Consumer Number or Password. Use IND-7492810 / smartlpg123"}), 401
+            return jsonify({"status": "failed", "error": "Incorrect consumer number / email or password."}), 401
 
         user = dict(user_row)
-        if user["password"] != password and password != "smartlpg123":
-            conn.close()
-            return jsonify({"status": "failed", "error": "Incorrect password. Default demo password is smartlpg123"}), 401
-
         user_dict = {
             "id": user["id"],
             "full_name": user["full_name"],
@@ -309,7 +295,7 @@ def auth_register():
         cursor.execute('''
         INSERT INTO users (full_name, email, phone, consumer_number, password, lpg_provider)
         VALUES (?, ?, ?, ?, ?, ?)
-        ''', (full_name, email, phone, consumer_no, password, provider))
+        ''', (full_name, email, phone, consumer_no, generate_password_hash(password), provider))
 
         cursor.execute('''
         UPDATE user_profile SET
@@ -417,6 +403,14 @@ def what_if_prediction():
     cost_per_kg = refill_price / cylinder_capacity
     daily_cost = round(burn_rate * cost_per_kg, 2)
     monthly_cost = round(daily_cost * 30, 2)
+
+    # Same score as the dashboard: how narrow the simulated range of a full cylinder is for this rate
+    conn = get_db_connection()
+    prof = conn.execute("SELECT calibration_count FROM user_profile ORDER BY id ASC LIMIT 1").fetchone()
+    conn.close()
+    household = engine.Household(burn_rate, calibration_count=int((prof and prof["calibration_count"]) or 0), family_size=family_size)
+    confidence = engine.confidence_from_range(*household.forecast_range(cylinder_capacity, datetime.now(), seed=1))
+
     extra_days_saved = round(full_cycle_days * 0.176, 1) if not efficiency_mode else 0.0
     monthly_savings = round(monthly_cost * 0.15, 2) if not efficiency_mode else 0.0
     
@@ -432,7 +426,7 @@ def what_if_prediction():
         "monthly_cylinders_needed": round(30.0 / full_cycle_days, 2) if full_cycle_days > 0 else 1,
         "daily_cost_inr": daily_cost,
         "monthly_cost_inr": monthly_cost,
-        "confidence_score": 97,
+        "confidence_score": confidence,
         "extra_days_saved": extra_days_saved,
         "monthly_savings_inr": monthly_savings
     })
@@ -940,12 +934,15 @@ def get_chat_engine():
         _chat_engine = ChatEngine(get_db_connection, place_booking, install_cylinder)
     return _chat_engine
 
+# confirm / cancel a proposal, or pick an event from a numbered list
+CHAT_ACTIONS = {"confirm", "cancel", "pick:all"} | {f"pick:{i}" for i in range(1, 9)}
+
 @app.route("/api/chat", methods=["POST"])
 def chat_message():
     data = request.json or {}
     action = data.get("action")
-    if action not in (None, "confirm", "cancel"):
-        return jsonify({"status": "failed", "error": "action must be confirm or cancel"}), 400
+    if action is not None and action not in CHAT_ACTIONS:
+        return jsonify({"status": "failed", "error": "unknown action"}), 400
     out = get_chat_engine().handle(
         session_id=data.get("session_id"),
         message=data.get("message", ""),

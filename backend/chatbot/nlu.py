@@ -38,15 +38,15 @@ SCRIPT_RANGES = {
 ROMAN_HINTS = {
     "hi": {"kab", "kya", "kitna", "kitni", "kitne", "kaise", "mera", "meri", "mujhe", "hai", "hain", "nahi", "nahin",
            "chahiye", "karo", "kijiye", "bata", "batao", "kahan", "aaj", "kal", "khatam", "bacha", "bachi", "aur",
-           "hua", "hui", "chalega", "chalegi", "din", "ho", "gaya", "gayi", "raha", "rahi", "hum", "ghar", "wala"},
+           "hua", "hui", "chalega", "chalegi", "din", "ho", "gaya", "gayi", "raha", "rahi", "hum", "ghar", "wala", "hata", "hatao", "mehman", "mehmaan"},
     "kn": {"yaavaga", "yavaga", "enu", "eshtu", "beku", "illa", "maadi", "madi", "nanna", "nange", "hege",
            "elli", "ide", "aytu", "aaytu", "agide", "ivattu", "naale", "swalpa", "heli", "kodi", "naavu",
-           "barthare", "maadilla", "khaali", "hogthidivi", "barutte"},
+           "barthare", "maadilla", "khaali", "hogthidivi", "barutte", "barthilla", "athithigalu", "tegedu", "tegi"},
     "ta": {"enna", "eppo", "eppodhu", "eppadi", "evvalavu", "vendum", "venum", "illai", "enakku",
            "inniku", "naalai", "sollu", "sollunga", "irukku", "aachu", "panna", "pannunga", "naanga",
-           "porom", "oorukku", "varum", "varanga", "enga", "theerum", "samaikkala"},
+           "porom", "oorukku", "varum", "varanga", "enga", "theerum", "samaikkala", "varavillai", "virundhinar", "neekku"},
     "te": {"enti", "eppudu", "ela", "entha", "kavali", "ledu", "naa", "naaku", "cheppu", "cheppandi",
-           "undi", "ayindi", "ivala", "repu", "cheyyi", "cheyandi", "ekkada"},
+           "undi", "ayindi", "ivala", "repu", "cheyyi", "cheyandi", "ekkada", "atithulu", "ravatledu", "tolaginchu"},
 }
 
 NATIVE_DIGITS = {}
@@ -97,7 +97,85 @@ DATE_WORDS = {
     "tomorrow": 1, "kal": 1, "कल": 1, "naale": 1, "ನಾಳೆ": 1, "naalai": 1, "நாளை": 1, "repu": 1, "రేపు": 1,
     "yesterday": -1,
 }
-WEEKEND_WORDS = ("weekend", "वीकेंड", "ವೀಕೆಂಡ್", "வார இறுதி", "వీకెండ్", "saturday", "sunday")
+WEEKEND_WORDS = ("weekend", "वीकेंड", "ವೀಕೆಂಡ್", "வார இறுதி", "వీకెండ్")
+WEEKDAYS = {w: i for i, names in enumerate((
+    ("monday", "mon", "somvar", "सोमवार", "ಸೋಮವಾರ", "திங்கள்", "సోమవారం"),
+    ("tuesday", "tue", "tues", "mangalvar", "मंगलवार", "ಮಂಗಳವಾರ", "செவ்வாய்", "మంగళవారం"),
+    ("wednesday", "wed", "budhvar", "बुधवार", "ಬುಧವಾರ", "புதன்", "బుధవారం"),
+    ("thursday", "thu", "thurs", "guruvar", "गुरुवार", "ಗುರುವಾರ", "வியாழன்", "గురువారం"),
+    ("friday", "fri", "shukravar", "शुक्रवार", "ಶುಕ್ರವಾರ", "வெள்ளி", "శుక్రవారం"),
+    ("saturday", "sat", "shanivar", "शनिवार", "ಶನಿವಾರ", "சனி", "శనివారం"),
+    ("sunday", "sun", "ravivar", "itvaar", "रविवार", "ಭಾನುವಾರ", "ஞாயிறு", "ఆదివారం"))) for w in names}
+MONTHS = {w: i + 1 for i, names in enumerate((
+    ("jan", "january", "जनवरी"), ("feb", "february", "फरवरी"), ("mar", "march", "मार्च"), ("apr", "april", "अप्रैल"),
+    ("may", "मई"), ("jun", "june", "जून"), ("jul", "july", "जुलाई"), ("aug", "august", "अगस्त"),
+    ("sep", "sept", "september", "सितंबर"), ("oct", "october", "अक्टूबर"), ("nov", "november", "नवंबर"),
+    ("dec", "december", "दिसंबर"))) for w in names}
+_MON = "|".join(sorted(MONTHS, key=len, reverse=True))
+_SEP = r"\s*(?:-|–|to|till|until|and|se)\s*"
+_ORD = r"(?:st|nd|rd|th)?"
+ABS_DATES = (   # (pattern, kind), most specific first
+    (re.compile(rf"(?<![\w.])(\d{{1,2}}){_ORD}\s*(?:of\s+)?({_MON})?{_SEP}(\d{{1,2}}){_ORD}\s*(?:of\s+)?({_MON})(?!\w)"), "range_dm"),
+    (re.compile(rf"(?<!\w)({_MON})\s*(\d{{1,2}}){_ORD}{_SEP}({_MON})?\s*(\d{{1,2}}){_ORD}(?!\w)"), "range_md"),
+    (re.compile(rf"(?<![\w.])(\d{{1,2}}){_ORD}\s*(?:of\s+)?({_MON})(?!\w)"), "dm"),
+    (re.compile(rf"(?<!\w)({_MON})\s*(\d{{1,2}}){_ORD}(?!\w)"), "md"),
+    (re.compile(r"(?<![\w./-])(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}|\d{2}))?(?![\w.])"), "num"),
+    (re.compile(r"(?<!\w)(\d{1,2})(?:st|nd|rd|th)(?!\w)"), "day"),
+)
+NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+                "couple": 2, "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "eradu": 2, "mooru": 3,
+                "naalku": 4, "rendu": 2, "moonu": 3, "naalu": 4, "moodu": 3, "nalugu": 4}
+PEOPLE_RE = re.compile(r"(?<![\w.])(\d{1,2}|" + "|".join(NUMBER_WORDS) + r")\s+(?:of\s+|more\s+|extra\s+|new\s+|my\s+)?"
+                       r"(?:guests?|people|persons?|relatives?|visitors?|friends?|cousins?|members?|adults?|kids|log\b|jana\b|"
+                       r"per\b|mandi\b|mehm\w*|athithi\w*|मेहमान|लोग|ಜನ|ಅತಿಥಿ|பேர்|விருந்தின|మంది|అతిథ)")
+
+
+def _mk(y, m, d):
+    try:
+        return date(y, m, d)
+    except ValueError:
+        return None
+
+
+def _future(today, m, d):
+    """The next such date (a date up to 10 days ago still means this year)."""
+    x = _mk(today.year, m, d)
+    if x and (today - x).days > 10:
+        x = _mk(today.year + 1, m, d)
+    return x
+
+
+def absolute_dates(low, today):
+    """Returns (start, end, text without the date), or (None, None, low)."""
+    for rx, kind in ABS_DATES:
+        m = rx.search(low)
+        if not m:
+            continue
+        g = m.groups()
+        start = end = None
+        if kind == "range_dm":
+            start, end = _future(today, MONTHS[g[1] or g[3]], int(g[0])), _future(today, MONTHS[g[3]], int(g[2]))
+        elif kind == "range_md":
+            start, end = _future(today, MONTHS[g[0]], int(g[1])), _future(today, MONTHS[g[2] or g[0]], int(g[3]))
+        elif kind == "dm":
+            start = end = _future(today, MONTHS[g[1]], int(g[0]))
+        elif kind == "md":
+            start = end = _future(today, MONTHS[g[0]], int(g[1]))
+        elif kind == "num" and g[2]:
+            start = end = _mk(int(g[2]) + (2000 if len(g[2]) == 2 else 0), int(g[1]), int(g[0]))
+        elif kind == "num":
+            start = end = _future(today, int(g[1]), int(g[0]))
+        elif kind == "day":
+            start = _mk(today.year, today.month, int(g[0]))
+            if not start or start < today:
+                y, mth = (today.year + 1, 1) if today.month == 12 else (today.year, today.month + 1)
+                start = _mk(y, mth, int(g[0]))
+            end = start
+        if start and end and end < start:
+            end = _mk(end.year + 1, end.month, end.day)
+        if start and end and (end - start).days <= 90:
+            return start, end, low[:m.start()] + " " + low[m.end():]
+    return None, None, low
 
 
 def extract_entities(text, today=None):
@@ -119,11 +197,26 @@ def extract_entities(text, today=None):
     if m:
         ents["consumer_number"] = m.group(1).upper()
 
-    # Dates: "this weekend", "today", "tomorrow", "for 3 days"
-    start = end = None
-    if any(w in low for w in WEEKEND_WORDS):
-        sat = today + timedelta(days=(5 - today.weekday()) % 7)
-        start, end = sat, sat + timedelta(days=1)
+    # Dates: "25 december", "22-24 dec", "sunday", "next week", "this weekend", "tomorrow", "for 3 days"
+    start, end, rest = absolute_dates(low, today)
+    weekday = next((i for w, i in WEEKDAYS.items() if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low)), None)
+    if start:
+        pass
+    elif re.search(r"day after tomorrow|\bparso\b|परसों|ನಾಡಿದ್ದು|நாளை மறுநாள்|ఎల్లుండి", low):
+        start = end = today + timedelta(days=2)
+    elif weekday is not None:
+        start = end = today + timedelta(days=(weekday - today.weekday()) % 7)
+    elif any(w in low for w in WEEKEND_WORDS):
+        start = today if today.weekday() == 6 else today + timedelta(days=5 - today.weekday())
+        end = start if today.weekday() == 6 else start + timedelta(days=1)
+        if "next weekend" in low:
+            start = today + timedelta(days=12 - today.weekday())
+            end = start + timedelta(days=1)
+    elif re.search(r"next week|agle hafte|अगले हफ्ते|ಮುಂದಿನ ವಾರ|அடுத்த வாரம்|వచ్చే వారం", low):
+        start = today + timedelta(days=7 - today.weekday())
+        end = start + timedelta(days=6)
+    elif re.search(r"this week\b|is hafte", low):
+        start, end = today, today + timedelta(days=6 - today.weekday())
     else:
         for w, off in DATE_WORDS.items():
             if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low):
@@ -134,6 +227,20 @@ def extract_entities(text, today=None):
         n = max(1, min(60, int(m.group(1))))
         start = start or today
         end = start + timedelta(days=n - 1)
+        rest = rest.replace(m.group(0), " ")
+    elif re.search(r"\b(for )?(a|one|1) week\b|ek hafte|एक हफ्ते", low):
+        start = start or today
+        end = start + timedelta(days=6)
+        rest = re.sub(r"\b(one|1) week\b", " ", rest)
+
+    # How many people: never a number that belongs to a date or a duration
+    m = PEOPLE_RE.search(rest)
+    if m:
+        ents["people"] = NUMBER_WORDS.get(m.group(1)) or int(m.group(1))
+    else:
+        left = [float(n) for n in NUMBER_RE.findall(rest)]
+        if len(left) == 1 and left[0] == int(left[0]) and 1 <= left[0] <= 50:
+            ents["people"] = int(left[0])
     if start:
         ents["start_date"], ents["end_date"] = start.isoformat(), (end or start).isoformat()
     return ents
@@ -146,6 +253,8 @@ class NLU:
             self.intents = json.load(f)
         with open(os.path.join(DATA_DIR, "knowledge_base.json"), encoding="utf-8") as f:
             self.kb = json.load(f)["entries"]
+        with open(os.path.join(DATA_DIR, "app_help.json"), encoding="utf-8") as f:
+            self.help = {e["id"]: e for e in json.load(f)["entries"] + self.kb}
         self._train()
 
     def _data_hash(self):

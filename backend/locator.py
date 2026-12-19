@@ -30,6 +30,7 @@ CACHE_TTL = 6 * 3600
 MIRROR_TIMEOUT = 7
 TOTAL_BUDGET = 14
 FAIL_COOLDOWN = 120
+NEAREST_KM = 25
 
 _cache = {}
 _data = None
@@ -155,11 +156,14 @@ def nearby(lat, lon, radius_km=5.0, brand=None, use_osm=True):
     radius_km = max(0.5, min(float(radius_km), 15.0))
     d = _load()
 
-    results = []
+    results, beyond = [], {}
     for a in d["agencies"]:
         dist = haversine_km(lat, lon, a["lat"], a["lon"])
+        item = {**a, "distance_km": round(dist, 2), "verified": a.get("verified", True)}
         if dist <= radius_km:
-            results.append({**a, "distance_km": round(dist, 2), "verified": True})
+            results.append(item)
+        elif dist <= NEAREST_KM and dist < beyond.get(a["brand"], item)["distance_km"] + 1e-9:
+            beyond[a["brand"]] = item
 
     osm_status = {"used": False}
     if use_osm:
@@ -175,13 +179,17 @@ def nearby(lat, lon, radius_km=5.0, brand=None, use_osm=True):
                 dist = haversine_km(lat, lon, a["lat"], a["lon"])
                 if dist > radius_km:
                     continue
-                dup = any(haversine_km(a["lat"], a["lon"], r["lat"], r["lon"]) < 0.15 or
+                dup = any((haversine_km(a["lat"], a["lon"], r["lat"], r["lon"]) < 0.15 and a["brand"] in (r["brand"], "other")) or
                           r["name"].lower()[:8] == a["name"].lower()[:8] for r in results)
                 if not dup:
                     results.append({**a, "distance_km": round(dist, 2), "verified": False})
         except Exception as e:
             osm_status = {"used": False, "error": "Live OpenStreetMap search is unavailable right now; showing the verified list only.",
                           "detail": str(e)[:200]}
+
+    # A company with nothing inside the radius still gets its nearest known agency, marked as farther away
+    have = {r["brand"] for r in results}
+    results += [{**a, "outside_radius": True} for b, a in beyond.items() if b not in have]
 
     if brand and brand != "all":
         results = [r for r in results if r["brand"] == brand]

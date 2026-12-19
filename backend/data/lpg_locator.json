@@ -1,5 +1,5 @@
 {
-  "_note": "Curated, source-checked data for the LPG locator. Agencies were taken from the official IndianOil (Indane) locator listings; phone numbers are deliberately NOT stored because they could not be verified. Coordinates marked approx=true are pinned to a nearby landmark from the listed address. Re-verify before production use.",
+  "_note": "Curated, source-checked data for the LPG locator. Indane agencies were taken from the official IndianOil locator. HP Gas and Bharatgas publish no open list, so theirs come from public directories and OpenStreetMap (verified=false: confirm before visiting); phone numbers are deliberately NOT stored because they could not be verified. Coordinates marked approx=true are pinned to a nearby landmark from the listed address. Re-verify before production use.",
   "default_home": {
     "label": "Indiranagar, Bengaluru",
     "lat": 12.9732913,
@@ -83,6 +83,72 @@
       "lon": 77.6049993,
       "approx": false,
       "source": "IndianOil Indane locator"
+    },
+    {
+      "id": "hp-manrath",
+      "name": "Manrath Enterprises HP Gas",
+      "brand": "hp",
+      "address": "No 7 & 8, 3rd Main, Domlur 2nd Stage (near Domlur Club), Bengaluru 560071",
+      "lat": 12.9643756,
+      "lon": 77.6371873,
+      "approx": true,
+      "verified": false,
+      "source": "Grotal directory"
+    },
+    {
+      "id": "hp-sijitha",
+      "name": "Sijitha Enterprises (HP Gas)",
+      "brand": "hp",
+      "address": "No 106/1, Vannarpet Layout, Vivek Nagar (opp. post office), Bengaluru 560047",
+      "lat": 12.9576,
+      "lon": 77.6184,
+      "approx": true,
+      "verified": false,
+      "source": "Grotal directory"
+    },
+    {
+      "id": "hp-ideal",
+      "name": "Ideal Enterprises (HP Gas)",
+      "brand": "hp",
+      "address": "No 375, 1st A Cross, Koramangala 7th Block, Bengaluru",
+      "lat": 12.9356161,
+      "lon": 77.613851,
+      "approx": true,
+      "verified": false,
+      "source": "BankBazaar directory"
+    },
+    {
+      "id": "bh-mahalakshmi",
+      "name": "Mahalakshmi Enterprises (Bharatgas)",
+      "brand": "bharat",
+      "address": "No 2153, 2nd Cross, 17th Main Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038",
+      "lat": 12.9697366,
+      "lon": 77.6458457,
+      "approx": true,
+      "verified": false,
+      "source": "Bharatgas agency directories"
+    },
+    {
+      "id": "bh-manav",
+      "name": "Manav Enterprises (Bharatgas)",
+      "brand": "bharat",
+      "address": "114, Wheeler Road, Cox Town, Bengaluru",
+      "lat": 12.9977025,
+      "lon": 77.6217069,
+      "approx": false,
+      "verified": false,
+      "source": "OpenStreetMap"
+    },
+    {
+      "id": "bh-krishna",
+      "name": "Sri Krishna Gas Agency (Bharatgas)",
+      "brand": "bharat",
+      "address": "No 8, Kashi Vishwanatha Temple Road, Vannarpet, Vivek Nagar, Bengaluru 560047",
+      "lat": 12.9567,
+      "lon": 77.6196,
+      "approx": true,
+      "verified": false,
+      "source": "Bajaj Finserv directory"
     }
   ]
 }

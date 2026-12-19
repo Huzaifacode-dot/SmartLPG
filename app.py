@@ -7,8 +7,10 @@ if BASE_DIR not in sys.path:
 
 from backend.database import init_db
 from backend.app import app
+from backend.vercel_path import VercelPathMiddleware
 
 init_db()
+app.wsgi_app = VercelPathMiddleware(app.wsgi_app)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

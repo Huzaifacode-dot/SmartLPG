@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta
 
 from backend import usage_engine as engine
 from backend.chatbot import responses as R
-from backend.chatbot import safety
+from backend.chatbot import rules, safety
 from backend.chatbot.nlu import get_nlu, normalize
 
 INTENT_MIN = 0.30
@@ -182,10 +182,18 @@ class ChatEngine:
 
         # 1) buttons or yes/no for a pending action
         pending = state.get("pending")
-        if pending:
+        if pending and pending.get("type") == "choose_event":
+            out = self._choose_event(conn, state, pending, low, parsed, action, lang)
+            if out:
+                return out
+            state.pop("pending", None)
+        elif pending and pending["type"] in ("remove_events", "end_events") and low and \
+                (rules.rule_intent(low) or ("",))[0] == "remove_event":
+            state.pop("pending", None)   # "cancel the guests" while removing guests is not a "no"
+        elif pending:
             if action == "confirm" or (not action and self._is_yes(low, words)):
                 state.pop("pending", None)
-                return self._execute(conn, pending, lang)
+                return self._execute(conn, pending, lang, state)
             if action == "cancel" or (not action and self._is_no(low, words)):
                 state.pop("pending", None)
                 return {"reply": R.t("cancelled", lang), "intent": "cancel"}
@@ -194,6 +202,8 @@ class ChatEngine:
             # Anything else: drop the stale proposal and treat as a new message
             state.pop("pending", None)
 
+        if not text and action:   # an old button whose question is no longer open
+            return {"reply": R.t("expired", lang), "intent": "expired"}
         if not text:
             name = (self._profile(conn).get("primary_name") or "").split(" ")[0]
             return {"reply": R.t("greet", lang, name=f", {name}" if name else ""), "intent": "greet"}
@@ -202,7 +212,15 @@ class ChatEngine:
         kb_entry, ks = parsed["kb"][0]
         ents = parsed["entities"]
 
-        # 2) emergency override
+        rule = rules.rule_intent(low)
+
+        # 2) emergency override (asking how to check for a leak is not an emergency; "I smell gas" always is)
+        if rule == ("kb", "leak_check") and (rules.NO_LEAK.search(low) or not rules.LEAK_NOW.search(low)):
+            state.pop("awaiting", None)
+            return self._kb(rule[1], lang)
+        if rules.LEAK_NOW.search(low) and not rules.NO_LEAK.search(low):
+            state.pop("awaiting", None)
+            return self._leak(lang)
         is_question = any(low.startswith(q) or f" {q} " in f" {low} " for q in QUESTION_WORDS)
         if (top == "gas_leak" and p >= 0.40) or (any(w in low for w in LEAK_WORDS) and not is_question and top != "faq"):
             state.pop("awaiting", None)
@@ -221,8 +239,21 @@ class ChatEngine:
         if awaiting in ("event_guests", "event_away") and ents.get("start_date"):
             ctx = state.pop("awaiting_ctx", {})
             state.pop("awaiting", None)
-            return self._propose_event(state, awaiting.split("_")[1], ents, lang, people=ctx.get("people"))
+            return self._propose_event(state, awaiting.split("_")[1], ents, lang, people=ents.get("people") or ctx.get("people"))
         state.pop("awaiting", None)
+        state.pop("awaiting_ctx", None)
+
+        # Removal, negation and questions that the model cannot tell apart
+        if rule:
+            name, arg = rule
+            if name == "kb":
+                out = self._kb(arg, lang)
+            elif name in ("gas_left", "add_guests"):
+                out = getattr(self, f"_i_{name}")(conn, state, ents, lang)
+            else:
+                out = getattr(self, f"_r_{name}")(conn, state, ents, lang, arg)
+            if out:
+                return out
 
         # Two numbers plus a weight word ("tare 15.3 weight 29.4") is always a weight check
         if len(ents.get("numbers", [])) >= 2 and (words & WEIGHT_WORDS):
@@ -233,13 +264,16 @@ class ChatEngine:
             return self._test_code(ents["test_code"], lang)
 
         # 4) account / action intents
-        if top != "faq" and p >= INTENT_MIN and not (ks >= KB_STRONG and p < 0.5):
+        topical = rules.on_topic(low, [normalize(q) for qs in kb_entry["questions"].values() for q in qs]
+                                 + [normalize(k) for k in kb_entry.get("keywords", [])])
+        kb_better = topical and ((ks >= KB_STRONG and p < 0.5) or (ks >= 0.6 and p < 0.4))
+        if top != "faq" and p >= INTENT_MIN and not kb_better:
             handler = getattr(self, f"_i_{top}", None)
             if handler:
                 return handler(conn, state, ents, lang)
 
         # 5) knowledge base
-        if ks >= KB_MIN or (top == "faq" and ks >= KB_MIN - 0.05):
+        if topical and (ks >= KB_MIN or (top == "faq" and ks >= KB_MIN - 0.05)):
             answer = kb_entry["answers"].get(lang) or kb_entry["answers"]["en"]
             return {"reply": answer, "intent": "faq", "kb_id": kb_entry["id"]}
 
@@ -252,11 +286,12 @@ class ChatEngine:
 
     @staticmethod
     def _is_yes(low, words):
-        return bool(words & R.YES_WORDS) or low in R.YES_WORDS
+        return low in R.YES_WORDS or (len(words) <= 4 and bool(words & R.YES_WORDS)
+                                      and not words & (R.NO_WORDS | {"not"}))
 
     @staticmethod
     def _is_no(low, words):
-        return bool(words & R.NO_WORDS) or low in R.NO_WORDS
+        return low in R.NO_WORDS or (len(words) <= 5 and bool(words & R.NO_WORDS))
 
     @staticmethod
     def _confirm_card(reply, lang, intent=None):
@@ -278,6 +313,136 @@ class ChatEngine:
             "ui": {"open": "leak_sos"},
             "buttons": [{"label": R.BUTTONS["call_1906"][lang], "href": "tel:1906", "style": "danger"}],
         }
+
+    def _kb(self, kb_id, lang):
+        e = self.nlu.help.get(kb_id)
+        return {"reply": e["answers"].get(lang) or e["answers"]["en"], "intent": "faq", "kb_id": kb_id} if e else None
+
+    # ------------------------------------------------------------ calendar events
+    @staticmethod
+    def _events(conn, kind="any", ents=None):
+        """Current and upcoming events; if there are none, those that ended in the last 6 days."""
+        rows = [dict(r) for r in conn.execute("SELECT * FROM usage_events ORDER BY start_date, id").fetchall()]
+        if kind != "any":
+            rows = [r for r in rows if r["event_type"] == kind]
+        if ents and ents.get("start_date"):
+            return [r for r in rows if r["start_date"] <= ents["end_date"] and r["end_date"] >= ents["start_date"]]
+        today = date.today()
+        live = [r for r in rows if r["end_date"] >= today.isoformat()]
+        return live or [r for r in rows if r["end_date"] >= (today - timedelta(days=6)).isoformat()]
+
+    @staticmethod
+    def _event_label(r, lang):
+        name = R.T["event_names"].get(r["event_type"], {}).get(lang) or r["title"]
+        if r["event_type"] == "guests" and r.get("people_delta"):
+            name = f"{r['people_delta']} {name}"
+        a, b = _fmt_date(r["start_date"], "%d %b"), _fmt_date(r["end_date"], "%d %b")
+        return f"{name}, {a}" + (f" – {b}" if b != a else "")
+
+    def _numbered(self, rows, lang):
+        return "\n".join(f"{i}. {self._event_label(r, lang)}" for i, r in enumerate(rows, 1))
+
+    def _r_list_events(self, conn, state, ents, lang, kind):
+        rows = self._events(conn, kind, ents)
+        if not rows:
+            return {"reply": R.t("events_none", lang), "intent": "list_events"}
+        return {"reply": R.t("events_list", lang, lines=self._numbered(rows[:10], lang)), "intent": "list_events"}
+
+    def _r_remove_event(self, conn, state, ents, lang, kind):
+        rows = self._events(conn, kind, ents)
+        if not rows:
+            others = self._events(conn)
+            if others:
+                return {"reply": R.t("remove_nomatch", lang, lines=self._numbered(others[:10], lang)), "intent": "remove_event"}
+            return {"reply": R.t("events_none", lang), "intent": "remove_event"}
+        if ents.get("people") and len(rows) > 1:
+            rows = [r for r in rows if r.get("people_delta") == ents["people"]] or rows
+        if len(rows) == 1 or rules.ALL.search(normalize(self._last_text(state))):
+            return self._propose_remove(state, rows, lang)
+        rows = rows[:8]
+        state["pending"] = {"type": "choose_event", "ids": [r["id"] for r in rows]}
+        buttons = [{"label": str(i), "action": f"pick:{i}", "style": "secondary"} for i in range(1, len(rows) + 1)]
+        buttons += [{"label": R.BUTTONS["remove_all"][lang], "action": "pick:all", "style": "primary"},
+                    {"label": R.BUTTONS["cancel"][lang], "action": "cancel", "style": "secondary"}]
+        return {"reply": R.t("remove_which", lang, lines=self._numbered(rows, lang)), "intent": "remove_event",
+                "quick_replies": [], "buttons": buttons}
+
+    def _propose_remove(self, state, rows, lang):
+        state["pending"] = {"type": "remove_events", "ids": [r["id"] for r in rows]}
+        return self._confirm_card(R.t("remove_confirm", lang, what="; ".join(self._event_label(r, lang) for r in rows)),
+                                  lang, "remove_event")
+
+    def _choose_event(self, conn, state, pending, low, parsed, action, lang):
+        """The user was shown a numbered list of events and picks by number, date or "all"."""
+        if action == "cancel" or (not action and low in R.NO_WORDS):
+            state.pop("pending", None)
+            return {"reply": R.t("cancelled", lang), "intent": "cancel"}
+        # Numbers refer to the list as it was shown, even if an event was deleted elsewhere since
+        shown = [conn.execute("SELECT * FROM usage_events WHERE id = ?", (i,)).fetchone() for i in pending["ids"]]
+        shown = [dict(r) if r else None for r in shown]
+        picked = []
+        if action and action.startswith("pick:"):
+            picked = shown if action == "pick:all" else shown[int(action[5:]) - 1:int(action[5:])]
+        elif low:
+            ents = parsed["entities"]
+            nums = [int(n) for n in low.split() if n.isdigit()]
+            if rules.ALL.search(low) or low in ("both", "dono", "eradu", "rendu"):
+                picked = shown
+            elif ents.get("start_date"):
+                picked = [r for r in shown if r and r["start_date"] <= ents["end_date"] and r["end_date"] >= ents["start_date"]]
+            elif nums and len(low.split()) <= 6 and all(1 <= n <= len(shown) for n in nums):
+                picked = [shown[n - 1] for n in dict.fromkeys(nums)]
+        picked = [r for r in picked if r]
+        return self._propose_remove(state, picked, lang) if picked else None
+
+    def _r_guests_left(self, conn, state, ents, lang, _):
+        today = date.today().isoformat()
+        rows = [r for r in self._events(conn, "guests") if r["start_date"] <= today < r["end_date"]]
+        if not rows:
+            return self._r_remove_event(conn, state, {}, lang, "guests")
+        state["pending"] = {"type": "end_events", "ids": [r["id"] for r in rows], "end": today}
+        return self._confirm_card(R.t("end_confirm", lang, what="; ".join(self._event_label(r, lang) for r in rows)),
+                                  lang, "remove_event")
+
+    def _r_undo(self, conn, state, ents, lang, _):
+        row = conn.execute("SELECT * FROM usage_events WHERE id = ?", (state.get("last_event_id") or -1,)).fetchone()
+        if row:
+            return self._propose_remove(state, [dict(row)], lang)
+        return {"reply": R.t("undo_none", lang), "intent": "undo"}
+
+    def _r_remove_checkin(self, conn, state, ents, lang, _):
+        day = ents.get("start_date") or date.today().isoformat()
+        if not conn.execute("SELECT 1 FROM daily_checkins WHERE checkin_date = ?", (day,)).fetchone():
+            return {"reply": R.t("checkin_none", lang, day=_fmt_date(day, "%d %b")), "intent": "remove_checkin"}
+        state["pending"] = {"type": "remove_checkin", "date": day}
+        return self._confirm_card(R.t("checkin_remove_confirm", lang, day=_fmt_date(day, "%d %b")), lang, "remove_checkin")
+
+    def _r_festival_settings(self, conn, state, ents, lang, _):
+        return {"reply": R.t("festival_settings", lang), "intent": "festival_settings"}
+
+    def _r_festival_dates(self, conn, state, ents, lang, _):
+        key, today = rules.festival_key(normalize(self._last_text(state))), date.today().isoformat()
+        found = []
+        for f in engine.load_calendar()["festivals"]:
+            nxt = next((d for d in f["dates"] if d[1] >= today), None)
+            if nxt and (not key or f["key"] == key):
+                found.append((nxt[0], nxt[1], f["name"]))
+        if not found:
+            return None
+        lines = "\n".join(f"• {n}: {_fmt_date(a)}" + (f" – {_fmt_date(b)}" if a != b else "")
+                          for a, b, n in sorted(found)[:1 if key else 3])
+        return {"reply": R.t("festival_dates", lang, lines=lines), "intent": "festival_dates"}
+
+    def _r_usage_rate(self, conn, state, ents, lang, _):
+        a = self._analytics(conn)
+        cyl = conn.execute("SELECT initial_gas_weight, installed_date FROM cylinder_status ORDER BY id DESC LIMIT 1").fetchone()
+        used = max(0.0, float(cyl["initial_gas_weight"] or 14.2) - a["current_gas_kg"])
+        return {"reply": R.t("usage_rate", lang, rate=f"{a['daily_burn_rate_kg']:.2f}", used=f"{used:.1f}",
+                             since=_fmt_date(cyl["installed_date"], "%d %b"), cost=f"{a['daily_cost_inr']:.0f}"),
+                "intent": "usage_rate"}
+
+    def _r_ack(self, conn, state, ents, lang, _):
+        return {"reply": R.t("ack", lang), "intent": "ack"}
 
     # ------------------------------------------------------------ intent handlers
     def _i_greet(self, conn, state, ents, lang):
@@ -402,7 +567,7 @@ class ChatEngine:
                 "intent": "refill_history"}
 
     def _i_add_guests(self, conn, state, ents, lang):
-        people = next((int(n) for n in ents.get("numbers", []) if 1 <= n <= 50 and n == int(n)), None)
+        people = ents.get("people")
         if not ents.get("start_date"):
             state["awaiting"] = "event_guests"
             state["awaiting_ctx"] = {"people": people}
@@ -427,11 +592,17 @@ class ChatEngine:
         return self._confirm_card(reply, lang, f"add_{kind}")
 
     def _i_checkin(self, conn, state, ents, lang):
-        level = self._checkin_level(normalize(self._last_text(state)))
-        state["pending"] = {"type": "checkin", "level": level, "date": date.today().isoformat()}
+        low = normalize(self._last_text(state))
+        level = self._checkin_level(low)
+        today = day = date.today()
+        if set(low.split()) & {"yesterday", "kal", "कल", "ninne", "nethu", "ನಿನ್ನೆ", "நேற்று", "నిన్న"}:
+            day = today - timedelta(days=1)     # "kal" with cooking always means yesterday
+        elif ents.get("start_date") and timedelta(0) <= today - date.fromisoformat(ents["start_date"]) <= timedelta(days=6):
+            day = date.fromisoformat(ents["start_date"])
+        state["pending"] = {"type": "checkin", "level": level, "date": day.isoformat()}
         label = R.T["checkin_levels"][level][lang]
-        return self._confirm_card(R.t("checkin_confirm", lang, level=label,
-                                      day=_fmt_date(date.today().isoformat(), "%d %b")), lang, "checkin")
+        return self._confirm_card(R.t("checkin_confirm" if day == today else "checkin_confirm_past", lang, level=label,
+                                      day=_fmt_date(day.isoformat(), "%d %b")), lang, "checkin")
 
     def _i_ran_out(self, conn, state, ents, lang):
         state["pending"] = {"type": "ran_out"}
@@ -451,9 +622,19 @@ class ChatEngine:
         return {"reply": R.t("weight_ask", lang), "intent": "weight_check", "quick_replies": []}
 
     def _i_nearest_agency(self, conn, state, ents, lang):
+        from backend import locator
         prof = self._profile(conn)
+        brand = locator.detect_brand(self._last_text(state))
+        ui = {"open": "locator", "brand": "all" if brand == "other" else brand}
+        if brand != "other":
+            home = locator.info()["default_home"]
+            near = locator.nearby(home["lat"], home["lon"], 5, brand=brand, use_osm=False)["agencies"][:4]
+            if near:
+                lines = "\n".join(f"• {a['name']} ({a['distance_km']} km)" for a in near)
+                return {"reply": R.t("brand_agencies", lang, area=home["label"], lines=lines),
+                        "intent": "nearest_agency", "ui": ui}
         return {"reply": R.t("nearest_agency", lang, distributor=prof.get("distributor_name") or "-"),
-                "intent": "nearest_agency", "ui": {"open": "locator"}}
+                "intent": "nearest_agency", "ui": ui}
 
     def _i_official_channels(self, conn, state, ents, lang):
         from backend import locator
@@ -527,9 +708,27 @@ class ChatEngine:
                 "warning": not res["within_tolerance"]}
 
     # ------------------------------------------------------------ actions (after confirm)
-    def _execute(self, conn, pending, lang):
+    def _execute(self, conn, pending, lang, state):
         kind = pending.get("type")
         try:
+            if kind in ("remove_events", "end_events"):
+                done = 0
+                for i in pending["ids"]:
+                    if kind == "remove_events":
+                        done += conn.execute("DELETE FROM usage_events WHERE id = ?", (i,)).rowcount
+                    else:
+                        done += conn.execute("UPDATE usage_events SET end_date = ? WHERE id = ?", (pending["end"], i)).rowcount
+                conn.commit()
+                a = self._analytics(conn)
+                key = "events_none" if not done else "remove_done" if kind == "remove_events" else "end_done"
+                return {"reply": R.t(key, lang, likely=a["forecast_range"]["likely"]),
+                        "intent": "remove_event", "refresh": ["cylinder", "calendar"]}
+            if kind == "remove_checkin":
+                conn.execute("DELETE FROM daily_checkins WHERE checkin_date = ?", (pending["date"],))
+                conn.commit()
+                a = self._analytics(conn)
+                return {"reply": R.t("remove_done", lang, likely=a["forecast_range"]["likely"]),
+                        "intent": "remove_checkin", "refresh": ["cylinder", "calendar"]}
             if kind == "book_refill":
                 payload, code = self.place_booking(conn, {})
                 if code != 200:
@@ -540,10 +739,11 @@ class ChatEngine:
             if kind == "event":
                 etype = pending["event_type"]
                 title = engine.EVENT_TYPES[etype]["label"] + " (via assistant)"
-                conn.execute('''
+                cur = conn.execute('''
                 INSERT INTO usage_events (event_type, title, start_date, end_date, people_delta, multiplier, note)
                 VALUES (?, ?, ?, ?, ?, NULL, 'Added from chat')
                 ''', (etype, title, pending["start"], pending["end"], pending.get("people")))
+                state["last_event_id"] = cur.lastrowid
                 conn.commit()
                 a = self._analytics(conn)
                 return {"reply": R.t("event_done", lang, likely=a["forecast_range"]["likely"]),

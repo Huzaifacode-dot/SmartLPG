@@ -1,7 +1,10 @@
 import sqlite3
 import os
+import re
 import shutil
 from datetime import datetime, timedelta
+
+from werkzeug.security import generate_password_hash
 
 DB_DIR = os.path.dirname(__file__)
 SOURCE_DB = os.path.join(DB_DIR, "smart_lpg.db")
@@ -281,8 +284,18 @@ def init_db():
 
     conn.commit()
     migrate_db(conn)
+    hash_plain_passwords(conn)
     seed_initial_data(conn)
     conn.close()
+
+def hash_plain_passwords(conn):
+    """Replace passwords that an older version stored as plain text with salted hashes."""
+    is_hash = re.compile(r"^(scrypt|pbkdf2):[^$]+\$[^$]+\$[0-9a-f]{64,}$").match
+    plain = [(r[0], r[1]) for r in conn.execute("SELECT id, password FROM users").fetchall() if not is_hash(r[1] or "")]
+    if plain:
+        conn.execute("PRAGMA secure_delete = ON")  # overwrite the old text inside the file as well
+        conn.executemany("UPDATE users SET password = ? WHERE id = ?", [(generate_password_hash(p or ""), i) for i, p in plain])
+        conn.commit()
 
 def migrate_db(conn):
     try:
@@ -412,12 +425,14 @@ def seed_initial_data(conn):
     # Seed Demo Accounts in users table
     cursor.execute("SELECT COUNT(*) FROM users")
     if cursor.fetchone()[0] == 0:
-        cursor.execute('''
+        demo_hash = generate_password_hash("smartlpg123")
+        cursor.executemany('''
         INSERT INTO users (full_name, email, phone, consumer_number, password, lpg_provider)
-        VALUES 
-        ('Mohammed Huzaifa Khan', 'huzaifa.aftab.smartlpg@gmail.com', '+91 98765 43210', 'IND-7492810', 'smartlpg123', 'Indane Gas (IOCL)'),
-        ('Mohammad Aftab Ahmed', 'aftab.ahmed@smartlpg.in', '+91 94481 29401', 'IND-8821940', 'smartlpg123', 'Indane Gas (IOCL)')
-        ''')
+        VALUES (?, ?, ?, ?, ?, ?)
+        ''', [
+            ("Mohammed Huzaifa Khan", "huzaifa.aftab.smartlpg@gmail.com", "+91 98765 43210", "IND-7492810", demo_hash, "Indane Gas (IOCL)"),
+            ("Mohammad Aftab Ahmed", "aftab.ahmed@smartlpg.in", "+91 94481 29401", "IND-8821940", demo_hash, "Indane Gas (IOCL)")
+        ])
 
     conn.commit()
 
